@@ -1,0 +1,7 @@
+# Lerro-amaierak automatikoki normalizatu
+* text=auto
+
+# Fitxategi bitarrak
+*.png binary
+*.jpg binary
+*.ico binary

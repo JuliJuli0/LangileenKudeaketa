@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:LangileenKudeaketa"
+             x:Class="LangileenKudeaketa.App">
+    <Application.Resources>
+        <ResourceDictionary>
+
+            <!-- Koloreak: argia / iluna. Sistemaren gaiaren arabera aldatzen dira (AppThemeBinding) -->
+            <Color x:Key="ColNabarmena">#2563EB</Color>
+            <Color x:Key="OrriaArgia">#F1F5F9</Color>
+            <Color x:Key="OrriaIluna">#151E2E</Color>
+            <Color x:Key="TxartelaArgia">#FFFFFF</Color>
+            <Color x:Key="TxartelaIluna">#1E293B</Color>
+            <Color x:Key="MarraArgia">#CBD5E1</Color>
+            <Color x:Key="MarraIluna">#334155</Color>
+            <Color x:Key="TestuaArgia">#0F172A</Color>
+            <Color x:Key="TestuaIluna">#F1F5F9</Color>
+            <Color x:Key="IsilaArgia">#475569</Color>
+            <Color x:Key="IsilaIluna">#94A3B8</Color>
+            <Color x:Key="GoiburuaArgia">#1D4ED8</Color>
+            <Color x:Key="GoiburuaIluna">#60A5FA</Color>
+            <Color x:Key="SarreraArgia">#FFFFFF</Color>
+            <Color x:Key="SarreraIluna">#0F172A</Color>
+            <Color x:Key="TaulaGoiArgia">#E2E8F0</Color>
+            <Color x:Key="TaulaGoiIluna">#273449</Color>
+            <Color x:Key="AukeratuaArgia">#DBEAFE</Color>
+            <Color x:Key="AukeratuaIluna">#1E3A5F</Color>
+            <Color x:Key="PlaceholderArgia">#94A3B8</Color>
+            <Color x:Key="PlaceholderIluna">#64748B</Color>
+            <Color x:Key="TxikiaFondoArgia">#DBEAFE</Color>
+            <Color x:Key="TxikiaFondoIluna">#1E3A5F</Color>
+            <Color x:Key="TxikiaTestuaArgia">#1D4ED8</Color>
+            <Color x:Key="TxikiaTestuaIluna">#93C5FD</Color>
+            <Color x:Key="BigarrenaFondoArgia">#E2E8F0</Color>
+            <Color x:Key="BigarrenaFondoIluna">#334155</Color>
+            <Color x:Key="BigarrenaTestuaArgia">#1E293B</Color>
+            <Color x:Key="BigarrenaTestuaIluna">#E2E8F0</Color>
+            <Color x:Key="BigarrenaMarraArgia">#CBD5E1</Color>
+            <Color x:Key="BigarrenaMarraIluna">#475569</Color>
+            <!-- Sagua gainean jartzean ("hover") botoien koloreak -->
+            <Color x:Key="NabarmenaIrristatzea">#3B82F6</Color>
+            <Color x:Key="BigarrenaIrristatzeaArgia">#CBD5E1</Color>
+            <Color x:Key="BigarrenaIrristatzeaIluna">#475569</Color>
+            <Color x:Key="ArriskuaIrristatzeaArgia">#FECACA</Color>
+            <Color x:Key="ArriskuaIrristatzeaIluna">#991B1B</Color>
+            <Color x:Key="TxikiaIrristatzeaArgia">#2563EB</Color>
+            <Color x:Key="TxikiaIrristatzeaIluna">#3B82F6</Color>
+            <Color x:Key="ArriskuaFondoArgia">#FEE2E2</Color>
+            <Color x:Key="ArriskuaFondoIluna">#7F1D1D</Color>
+            <Color x:Key="ArriskuaTestuaArgia">#B91C1C</Color>
+            <Color x:Key="ArriskuaTestuaIluna">#FCA5A5</Color>
+            <Color x:Key="BerdeaFondoArgia">#DCFCE7</Color>
+            <Color x:Key="BerdeaFondoIluna">#14532D</Color>
+            <Color x:Key="BerdeaTestuaArgia">#166534</Color>
+            <Color x:Key="BerdeaTestuaIluna">#86EFAC</Color>
+            <Color x:Key="ErroreaArgia">#DC2626</Color>
+            <Color x:Key="ErroreaIluna">#F87171</Color>
+            <Color x:Key="DesgaituFondoArgia">#E2E8F0</Color>
+            <Color x:Key="DesgaituFondoIluna">#334155</Color>
+            <Color x:Key="DesgaituTestuaArgia">#94A3B8</Color>
+            <Color x:Key="DesgaituTestuaIluna">#64748B</Color>
+
+            <!-- Orriak -->
+            <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource OrriaArgia}, Dark={StaticResource OrriaIluna}}" />
+            </Style>
+
+            <!-- Bereizle-lerroak -->
+            <Style TargetType="BoxView">
+                <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource MarraArgia}, Dark={StaticResource MarraIluna}}" />
+                <Setter Property="HeightRequest" Value="1" />
+            </Style>
+
+            <!-- Etiketak -->
+            <Style TargetType="Label">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuaArgia}, Dark={StaticResource TestuaIluna}}" />
+                <Setter Property="FontSize" Value="14" />
+            </Style>
+
+            <!-- Pantailaren izenburu nagusia -->
+            <Style x:Key="Izenburua" TargetType="Label">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuaArgia}, Dark={StaticResource TestuaIluna}}" />
+                <Setter Property="FontSize" Value="26" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextTransform" Value="Uppercase" />
+            </Style>
+
+            <!-- Izenburuaren azpiko testu grisa -->
+            <Style x:Key="Azpititulua" TargetType="Label">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource IsilaArgia}, Dark={StaticResource IsilaIluna}}" />
+                <Setter Property="FontSize" Value="14" />
+            </Style>
+
+            <!-- Txartel bateko atalaren izenburua (letra larriz) -->
+            <Style x:Key="Atala" TargetType="Label">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource GoiburuaArgia}, Dark={StaticResource GoiburuaIluna}}" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextTransform" Value="Uppercase" />
+            </Style>
+
+            <!-- Eremuen izenak (formularioetan eta fitxan) -->
+            <Style x:Key="Eremua" TargetType="Label">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource IsilaArgia}, Dark={StaticResource IsilaIluna}}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <!-- Eremuen azpiko laguntza-testua -->
+            <Style x:Key="Laguntza" TargetType="Label">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource IsilaArgia}, Dark={StaticResource IsilaIluna}}" />
+                <Setter Property="FontSize" Value="11" />
+            </Style>
+
+            <!-- Balidazio-erroreak gorriz (hasieran ezkutatuta) -->
+            <Style x:Key="ErroreTestua" TargetType="Label">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ErroreaArgia}, Dark={StaticResource ErroreaIluna}}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+
+            <!-- Goiko txarteletako zenbaki handiak (urdina, berdea eta gorria) -->
+            <Style x:Key="Zenbakia" TargetType="Label">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource GoiburuaArgia}, Dark={StaticResource GoiburuaIluna}}" />
+                <Setter Property="FontSize" Value="30" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
+            <Style x:Key="ZenbakiaBerdea" TargetType="Label" BasedOn="{StaticResource Zenbakia}">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BerdeaTestuaArgia}, Dark={StaticResource BerdeaTestuaIluna}}" />
+            </Style>
+            <Style x:Key="ZenbakiaGorria" TargetType="Label" BasedOn="{StaticResource Zenbakia}">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ErroreaArgia}, Dark={StaticResource ErroreaIluna}}" />
+            </Style>
+
+            <!-- Taulen goiburuko testua -->
+            <Style x:Key="TaulaGoiburua" TargetType="Label">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource IsilaArgia}, Dark={StaticResource IsilaIluna}}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextTransform" Value="Uppercase" />
+            </Style>
+
+            <!-- Egoera-txaparen testua (Aktiboa / Baja) -->
+            <Style x:Key="TxapaTestua" TargetType="Label">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BerdeaTestuaArgia}, Dark={StaticResource BerdeaTestuaIluna}}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
+
+            <!-- "Avatar"-eko inizialak -->
+            <Style x:Key="AvatarTestua" TargetType="Label">
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="FontSize" Value="20" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <!-- Taulen goiburuak -->
+            <Style x:Key="TaulaGoiburuaErrenkada" TargetType="Grid">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TaulaGoiArgia}, Dark={StaticResource TaulaGoiIluna}}" />
+                <Setter Property="Padding" Value="10,8" />
+                <Setter Property="ColumnSpacing" Value="8" />
+            </Style>
+
+            <!-- Txartelak eta txapak -->
+            <Style x:Key="Txartela" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TxartelaArgia}, Dark={StaticResource TxartelaIluna}}" />
+                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource MarraArgia}, Dark={StaticResource MarraIluna}}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+                <Setter Property="Padding" Value="18" />
+            </Style>
+
+            <!-- Egoera-txapa: ertz biribileko etiketa koloreduna -->
+            <Style x:Key="Txapa" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BerdeaFondoArgia}, Dark={StaticResource BerdeaFondoIluna}}" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+                <Setter Property="Padding" Value="10,3" />
+                <Setter Property="HorizontalOptions" Value="Start" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <!-- Fitxako "avatar" biribila -->
+            <Style x:Key="Avatar" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{StaticResource ColNabarmena}" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 28" />
+                <Setter Property="WidthRequest" Value="56" />
+                <Setter Property="HeightRequest" Value="56" />
+            </Style>
+
+            <!-- Botoiak -->
+            <Style x:Key="BotoiNagusia" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{StaticResource ColNabarmena}" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="HeightRequest" Value="40" />
+                <Setter Property="Padding" Value="18,0" />
+                <Setter Property="VisualStateManager.VisualStateGroups">
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal" />
+                            <VisualState x:Name="PointerOver">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="{StaticResource NabarmenaIrristatzea}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Disabled">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DesgaituFondoArgia}, Dark={StaticResource DesgaituFondoIluna}}" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DesgaituTestuaArgia}, Dark={StaticResource DesgaituTestuaIluna}}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </Setter>
+            </Style>
+
+            <!-- Bigarren mailako botoia (grisa) -->
+            <Style x:Key="BotoiBigarrena" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BigarrenaFondoArgia}, Dark={StaticResource BigarrenaFondoIluna}}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BigarrenaTestuaArgia}, Dark={StaticResource BigarrenaTestuaIluna}}" />
+                <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource BigarrenaMarraArgia}, Dark={StaticResource BigarrenaMarraIluna}}" />
+                <Setter Property="BorderWidth" Value="1" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="HeightRequest" Value="40" />
+                <Setter Property="Padding" Value="18,0" />
+                <Setter Property="VisualStateManager.VisualStateGroups">
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal" />
+                            <VisualState x:Name="PointerOver">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BigarrenaIrristatzeaArgia}, Dark={StaticResource BigarrenaIrristatzeaIluna}}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Disabled">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DesgaituFondoArgia}, Dark={StaticResource DesgaituFondoIluna}}" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DesgaituTestuaArgia}, Dark={StaticResource DesgaituTestuaIluna}}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </Setter>
+            </Style>
+
+            <!-- Ekintza arriskutsuetarako botoia (gorria): ezabatu, irten -->
+            <Style x:Key="BotoiArriskua" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ArriskuaFondoArgia}, Dark={StaticResource ArriskuaFondoIluna}}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ArriskuaTestuaArgia}, Dark={StaticResource ArriskuaTestuaIluna}}" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="HeightRequest" Value="40" />
+                <Setter Property="Padding" Value="18,0" />
+                <Setter Property="VisualStateManager.VisualStateGroups">
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal" />
+                            <VisualState x:Name="PointerOver">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ArriskuaIrristatzeaArgia}, Dark={StaticResource ArriskuaIrristatzeaIluna}}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Disabled">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DesgaituFondoArgia}, Dark={StaticResource DesgaituFondoIluna}}" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DesgaituTestuaArgia}, Dark={StaticResource DesgaituTestuaIluna}}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </Setter>
+            </Style>
+
+            <!-- Botoi txikia (urdin argia) -->
+            <Style x:Key="BotoiTxikia" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TxikiaFondoArgia}, Dark={StaticResource TxikiaFondoIluna}}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TxikiaTestuaArgia}, Dark={StaticResource TxikiaTestuaIluna}}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="HeightRequest" Value="30" />
+                <Setter Property="Padding" Value="12,0" />
+                <Setter Property="VisualStateManager.VisualStateGroups">
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal" />
+                            <VisualState x:Name="PointerOver">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TxikiaIrristatzeaArgia}, Dark={StaticResource TxikiaIrristatzeaIluna}}" />
+                                    <Setter Property="TextColor" Value="White" />
+                                    <Setter Property="Scale" Value="1.06" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </Setter>
+            </Style>
+
+            <!-- Esteka-botoia: koadro txikia eskuinera begira dagoen geziarekin (beste pantaila batera eramaten du) -->
+            <Style x:Key="BotoiGezia" TargetType="Button" BasedOn="{StaticResource BotoiTxikia}">
+                <Setter Property="Text" Value="&#8594;" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="WidthRequest" Value="36" />
+                <Setter Property="HeightRequest" Value="30" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="HorizontalOptions" Value="End" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <!-- Sarrera-eremuak: "Picker"-ek ez dute "Title" (Windows-en goiburu gisa ateratzen zen eta aukeratutako balioa estaltzen zuen) -->
+            <Style TargetType="Entry">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuaArgia}, Dark={StaticResource TestuaIluna}}" />
+                <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource PlaceholderArgia}, Dark={StaticResource PlaceholderIluna}}" />
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SarreraArgia}, Dark={StaticResource SarreraIluna}}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="HeightRequest" Value="40" />
+            </Style>
+
+            <!-- Aukeratzaileak: ezin da testurik idatzi, zerrendatik aukeratu behar da -->
+            <Style TargetType="Picker">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuaArgia}, Dark={StaticResource TestuaIluna}}" />
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SarreraArgia}, Dark={StaticResource SarreraIluna}}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="MinimumHeightRequest" Value="40" />
+            </Style>
+
+            <!-- Data-aukeratzaileak -->
+            <Style TargetType="DatePicker">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TestuaArgia}, Dark={StaticResource TestuaIluna}}" />
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SarreraArgia}, Dark={StaticResource SarreraIluna}}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="MinimumHeightRequest" Value="40" />
+            </Style>
+
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

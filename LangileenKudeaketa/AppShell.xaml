@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Nabigazio nagusia: ezkerreko menu finkoa ("flyout") -->
+<Shell
+    x:Class="LangileenKudeaketa.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:LangileenKudeaketa"
+    Title="Langileen kudeaketa"
+    FlyoutBehavior="Locked"
+    FlyoutWidth="240"
+    FlyoutBackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#0B1220}">
+
+    <!-- Menuaren goiburua: aplikazioaren izena -->
+    <Shell.FlyoutHeader>
+        <Grid BackgroundColor="{AppThemeBinding Light=#2563EB, Dark=#172554}" Padding="22,28,22,24">
+            <VerticalStackLayout Spacing="2">
+                <Label Text="LANGILEEN" TextColor="#BFDBFE" FontSize="12" FontAttributes="Bold" />
+                <Label Text="KUDEAKETA" TextColor="White" FontSize="24" FontAttributes="Bold" />
+                <Label Text="Enpresaren panela" TextColor="#DBEAFE" FontSize="12" />
+            </VerticalStackLayout>
+        </Grid>
+    </Shell.FlyoutHeader>
+
+    <!-- Menuaren behealdea: aplikaziotik irteteko botoia -->
+    <Shell.FlyoutFooter>
+        <Grid Padding="18,12,18,18">
+            <Button Text="IRTEN" Style="{StaticResource BotoiArriskua}" Clicked="Irten_Clicked" />
+        </Grid>
+    </Shell.FlyoutFooter>
+
+    <!-- Menuko pantailak: Langileak eta Departamentuak -->
+    <ShellContent
+        Title="LANGILEAK"
+        ContentTemplate="{DataTemplate local:LangileakPage}"
+        Route="LangileakPage" />
+
+    <ShellContent
+        Title="DEPARTAMENTUAK"
+        ContentTemplate="{DataTemplate local:DepartamentuakPage}"
+        Route="DepartamentuakPage" />
+
+</Shell>

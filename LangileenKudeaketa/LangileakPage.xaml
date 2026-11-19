@@ -1,0 +1,421 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:LangileenKudeaketa"
+             x:Class="LangileenKudeaketa.LangileakPage"
+             Title="Langileak"
+             Shell.NavBarIsVisible="False">
+
+    <!-- Orriaren egitura: goiburua, estatistikak eta edukia -->
+    <Grid RowDefinitions="Auto,Auto,*" Padding="28" RowSpacing="24">
+
+        <!-- Goiburua -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <VerticalStackLayout>
+                <Label Text="Langileak" Style="{StaticResource Izenburua}" />
+                <Label Text="Enpresako langileen bilaketa, alta, aldaketa eta departamentu-aldaketak" Style="{StaticResource Azpititulua}" />
+            </VerticalStackLayout>
+            <!-- Langile berria sortzeko botoia -->
+            <Button Grid.Column="1" Text="+ Langile berria" Style="{StaticResource BotoiNagusia}"
+                    VerticalOptions="Center" Clicked="Berria_Clicked" />
+        </Grid>
+
+        <!-- Estatistikak -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+            <!-- Langile guztiak: klik eginez gero egoeraren iragazkia kentzen da -->
+            <Border Grid.Column="0" Style="{StaticResource Txartela}"
+                    ToolTipProperties.Text="Klik: langile guztiak erakutsi (aktiboak eta bajakoak)">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="Guztiak_Klik" />
+                    <PointerGestureRecognizer PointerEntered="Txartela_SaguaGainean" PointerExited="Txartela_SaguaKanpoan" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Langile guztiak" Style="{StaticResource Eremua}" />
+                    <Label x:Name="guztiraLabel" Text="0" Style="{StaticResource Zenbakia}" />
+                </VerticalStackLayout>
+            </Border>
+            <!-- Aktiboak eta Bajakoak: klik eginez gero zerrenda egoeraren arabera iragazten da -->
+            <Border Grid.Column="1" Style="{StaticResource Txartela}"
+                    ToolTipProperties.Text="Klik: langile aktiboak soilik erakutsi">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="Aktiboak_Klik" />
+                    <PointerGestureRecognizer PointerEntered="Txartela_SaguaGainean" PointerExited="Txartela_SaguaKanpoan" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Aktiboak" Style="{StaticResource Eremua}" />
+                    <Label x:Name="aktiboakLabel" Text="0" Style="{StaticResource ZenbakiaBerdea}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Txartela}"
+                    ToolTipProperties.Text="Klik: bajan dauden langileak soilik erakutsi">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="Bajakoak_Klik" />
+                    <PointerGestureRecognizer PointerEntered="Txartela_SaguaGainean" PointerExited="Txartela_SaguaKanpoan" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Bajakoak" Style="{StaticResource Eremua}" />
+                    <Label x:Name="bajakLabel" Text="0" Style="{StaticResource ZenbakiaGorria}" />
+                </VerticalStackLayout>
+            </Border>
+            <!-- Departamentu kopurua (informazioa soilik, ez da klikagarria) -->
+            <Border Grid.Column="3" Style="{StaticResource Txartela}">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Departamentuak" Style="{StaticResource Eremua}" />
+                    <Label x:Name="departamentuakLabel" Text="0" Style="{StaticResource Zenbakia}" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- Edukia -->
+        <Grid Grid.Row="2" ColumnDefinitions="3*,2*" ColumnSpacing="24">
+
+            <!-- Ezkerra: bilaketa eta zerrenda -->
+            <Border Grid.Column="0" Style="{StaticResource Txartela}">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="18">
+
+                    <Label Grid.Row="0" Text="Langileen zerrenda" Style="{StaticResource Atala}" />
+
+                    <!-- Bilaketa: testua (eremu guztietan) eta egoeraren iragazkia -->
+                    <Grid Grid.Row="1" ColumnDefinitions="*,150" ColumnSpacing="8">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="Bilatu" Style="{StaticResource Eremua}" />
+                            <Entry x:Name="bilatzaileaEntry" TextChanged="Bilatu_Aldatuta"
+                                   Placeholder="Bilatu: NAN, izena, abizenak, departamentua, lanpostua edo herria..." />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3">
+                            <Label Text="Egoera" Style="{StaticResource Eremua}" />
+                            <Picker x:Name="egoeraIragazkiPicker" SelectedIndexChanged="Bilatu_Aldatuta" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- Iragazi: menu nagusia (soldata, herria, lanpostua, departamentua) eta bere azpimenua -->
+                    <VerticalStackLayout Grid.Row="2" Spacing="3">
+                        <Label Text="Iragazi arabera" Style="{StaticResource Eremua}" />
+                        <Grid ColumnDefinitions="170,300" ColumnSpacing="8" HorizontalOptions="Start">
+                            <Picker x:Name="iragazkiPicker" SelectedIndexChanged="Iragazkia_Aldatuta" VerticalOptions="Start" />
+                            <Picker x:Name="azpimenuaPicker" Grid.Column="1" IsVisible="False" VerticalOptions="Start"
+                                    SelectedIndexChanged="Azpimenua_Aldatuta" />
+
+                            <!-- Soldata aukeratzean: gutxieneko eta gehieneko soldataren tartea -->
+                            <VerticalStackLayout x:Name="soldataTartea" Grid.Column="1" IsVisible="False" Spacing="0">
+                                <Label x:Name="soldataTestua" Style="{StaticResource Eremua}" FontAttributes="Bold" />
+                                <local:TarteSlidea x:Name="soldataSlidea" TarteaAldatu="Soldata_Aldatuta" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <!-- Taularen goiburua: klik bikoitzez A-Z / Z-A ordenatu -->
+                    <Grid Grid.Row="3" ColumnDefinitions="110,*,*,*,*,110,90" Style="{StaticResource TaulaGoiburuaErrenkada}">
+                        <Label x:Name="nanGoiburua" Grid.Column="0" Text="NAN" Style="{StaticResource TaulaGoiburua}" />
+                        <Label x:Name="izenaGoiburua" Grid.Column="1" Text="Izena" Style="{StaticResource TaulaGoiburua}" />
+                        <Label x:Name="lanpostuaGoiburua" Grid.Column="2" Text="Lanpostua" Style="{StaticResource TaulaGoiburua}" />
+                        <Label x:Name="departamentuaGoiburua" Grid.Column="3" Text="Departamentua" Style="{StaticResource TaulaGoiburua}" />
+                        <Label x:Name="herriaGoiburua" Grid.Column="4" Text="Herria" Style="{StaticResource TaulaGoiburua}" />
+                        <Label x:Name="soldataGoiburua" Grid.Column="5" Text="Soldata" Style="{StaticResource TaulaGoiburua}" />
+                        <Label x:Name="egoeraGoiburua" Grid.Column="6" Text="Egoera" Style="{StaticResource TaulaGoiburua}" />
+                    </Grid>
+
+                    <!-- Langileen zerrenda: bat aukeratzean bere fitxa eskuinean erakusten da -->
+                    <CollectionView x:Name="langileZerrenda" Grid.Row="4" SelectionMode="Single"
+                                    SelectionChanged="Langilea_Aukeratuta">
+                        <CollectionView.EmptyView>
+                            <Label Text="Ez da langilerik aurkitu." Style="{StaticResource Azpititulua}"
+                                   HorizontalTextAlignment="Center" Margin="0,30,0,0" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <!-- Errenkada bakoitza: NAN, izena, lanpostua, departamentua, herria, soldata eta egoera -->
+                                <Grid ColumnDefinitions="110,*,*,*,*,110,90" ColumnSpacing="8" Padding="10,10">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroup Name="CommonStates">
+                                            <VisualState Name="Normal" />
+                                            <VisualState Name="Selected">
+                                                <VisualState.Setters>
+                                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AukeratuaArgia}, Dark={StaticResource AukeratuaIluna}}" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                        </VisualStateGroup>
+                                    </VisualStateManager.VisualStateGroups>
+                                    <Label Grid.Column="0" Text="{Binding Nan}" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding IzenOsoa}" FontAttributes="Bold"
+                                           VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                    <Label Grid.Column="2" Text="{Binding Lanpostua}" VerticalOptions="Center"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Grid.Column="3" Text="{Binding DepartamentuIzena}" VerticalOptions="Center"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Grid.Column="4" Text="{Binding HerriaTestua}" VerticalOptions="Center"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Grid.Column="5" Text="{Binding Soldata, StringFormat='{0:N2} €'}" VerticalOptions="Center"
+                                           LineBreakMode="TailTruncation" />
+                                    <Border Grid.Column="6" Style="{StaticResource Txapa}">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Aktiboa}" Value="False">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ArriskuaFondoArgia}, Dark={StaticResource ArriskuaFondoIluna}}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text="{Binding Egoera}" Style="{StaticResource TxapaTestua}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Aktiboa}" Value="False">
+                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ArriskuaTestuaArgia}, Dark={StaticResource ArriskuaTestuaIluna}}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+
+            <!-- Eskuina: xehetasunak / alta / aldaketa -->
+            <Grid Grid.Column="1">
+
+                <!-- Hutsik -->
+                <Border x:Name="hutsaPanel" Style="{StaticResource Txartela}">
+                    <VerticalStackLayout VerticalOptions="Center" Spacing="6">
+                        <Label Text="Langilerik ez dago aukeratuta" Style="{StaticResource Atala}" HorizontalTextAlignment="Center" />
+                        <Label Text="Aukeratu langile bat zerrendatik edo sortu berri bat."
+                               Style="{StaticResource Azpititulua}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Aukeratutako langilearen datuak -->
+                <Border x:Name="xehetasunPanel" Style="{StaticResource Txartela}" IsVisible="False">
+                    <ScrollView>
+                        <!-- Eskuineko tartea: "scroll" barrak edukia ez estaltzeko -->
+                        <VerticalStackLayout Spacing="22" Padding="0,0,16,0">
+
+                            <!-- Goiburua: "avatar"-a, izena, lanpostua eta egoera -->
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" MinimumHeightRequest="64">
+                                <Border Style="{StaticResource Avatar}" VerticalOptions="Center">
+                                    <Label Text="{Binding Inizialak}" Style="{StaticResource AvatarTestua}" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                    <Label Text="{Binding IzenOsoa}" FontSize="20" FontAttributes="Bold" />
+                                    <Label Text="{Binding Lanpostua}" Style="{StaticResource Azpititulua}" />
+                                    <Label Text="{Binding Egoera, StringFormat='● {0}'}" Style="{StaticResource TxapaTestua}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding Aktiboa}" Value="False">
+                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ArriskuaTestuaArgia}, Dark={StaticResource ArriskuaTestuaIluna}}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <!-- Editatu eta ezabatu -->
+                            <HorizontalStackLayout Spacing="10" Margin="0,8,0,4">
+                                <Button Text="Editatu" Style="{StaticResource BotoiBigarrena}" HeightRequest="36"
+                                        Clicked="Editatu_Clicked" />
+                                <Button Text="Ezabatu" Style="{StaticResource BotoiArriskua}" HeightRequest="36"
+                                        Clicked="Ezabatu_Clicked" />
+                            </HorizontalStackLayout>
+
+                            <BoxView />
+
+                            <Label Text="Datu pertsonalak" Style="{StaticResource Atala}" />
+                            <!-- NAN, izena, abizenak, jaiotze-data, emaila, telefonoa eta herria -->
+                            <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="12">
+                                <Label Grid.Row="0" Text="NAN" Style="{StaticResource Eremua}" />
+                                <Label Grid.Row="0" Grid.Column="1" Text="{Binding Nan}" />
+                                <Label Grid.Row="1" Text="Izena" Style="{StaticResource Eremua}" />
+                                <Label Grid.Row="1" Grid.Column="1" Text="{Binding Izena}" />
+                                <Label Grid.Row="2" Text="Abizenak" Style="{StaticResource Eremua}" />
+                                <Label Grid.Row="2" Grid.Column="1" Text="{Binding Abizenak}" />
+                                <Label Grid.Row="3" Text="Jaiotze-data" Style="{StaticResource Eremua}" />
+                                <Label Grid.Row="3" Grid.Column="1" Text="{Binding JaiotzeData, StringFormat='{0:yyyy-MM-dd}'}" />
+                                <Label Grid.Row="4" Text="Emaila" Style="{StaticResource Eremua}" />
+                                <Label Grid.Row="4" Grid.Column="1" Text="{Binding Emaila}" />
+                                <Label Grid.Row="5" Text="Telefonoa" Style="{StaticResource Eremua}" />
+                                <Label Grid.Row="5" Grid.Column="1" Text="{Binding Telefonoa}" />
+                                <Label Grid.Row="6" Text="Herria" Style="{StaticResource Eremua}" />
+                                <Label Grid.Row="6" Grid.Column="1" Text="{Binding HerriaTestua}" />
+                            </Grid>
+
+                            <BoxView />
+
+                            <Label Text="Lan-datuak" Style="{StaticResource Atala}" />
+                            <!-- Kontratazio-data, lanpostua, departamentua, soldata eta egoera -->
+                            <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="12">
+                                <Label Grid.Row="0" Text="Kontratazio-data" Style="{StaticResource Eremua}" />
+                                <Label Grid.Row="0" Grid.Column="1" Text="{Binding KontratazioData, StringFormat='{0:yyyy-MM-dd}'}" />
+                                <Label Grid.Row="1" Text="Lanpostua" Style="{StaticResource Eremua}" />
+                                <Label Grid.Row="1" Grid.Column="1" Text="{Binding Lanpostua}" />
+                                <Label Grid.Row="2" Text="Departamentua" Style="{StaticResource Eremua}" />
+                                <!-- Departamentuaren izenaren ondoan: fitxa Departamentuak pantailan irekitzeko esteka -->
+                                <HorizontalStackLayout Grid.Row="2" Grid.Column="1" Spacing="12">
+                                    <Label Text="{Binding DepartamentuIzena}" VerticalOptions="Center" />
+                                    <Button Style="{StaticResource BotoiGezia}" HorizontalOptions="Start" Clicked="Departamentuak_Clicked"
+                                            ToolTipProperties.Text="Departamentuaren fitxa ireki" />
+                                </HorizontalStackLayout>
+                                <Label Grid.Row="3" Text="Soldata" Style="{StaticResource Eremua}" />
+                                <Label Grid.Row="3" Grid.Column="1" Text="{Binding Soldata, StringFormat='{0:N2} €'}" />
+                                <Label Grid.Row="4" Text="Egoera" Style="{StaticResource Eremua}" />
+                                <Label Grid.Row="4" Grid.Column="1" Text="{Binding Egoera}" />
+                            </Grid>
+
+                            <BoxView />
+
+                            <!-- Departamentu-aldaketa -->
+                            <Label Text="Departamentu-aldaketa" Style="{StaticResource Atala}" />
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="Departamentu berria" Style="{StaticResource Eremua}" />
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Picker x:Name="aldaketaPicker" />
+                                    <Button Grid.Column="1" Text="Aldatu" Style="{StaticResource BotoiNagusia}" Clicked="AldatuDepartamentua_Clicked" />
+                                </Grid>
+                            </VerticalStackLayout>
+
+                            <!-- Historikoa -->
+                            <Label Text="Departamentu-aldaketen historikoa" Style="{StaticResource Atala}" />
+                            <VerticalStackLayout Spacing="0">
+                                <!-- Taularen goiburua -->
+                                <Grid ColumnDefinitions="140,*,*" Style="{StaticResource TaulaGoiburuaErrenkada}">
+                                    <Label x:Name="dataGoiburua" Grid.Column="0" Text="Data" Style="{StaticResource TaulaGoiburua}" />
+                                    <Label x:Name="aurrekoaGoiburua" Grid.Column="1" Text="Aurrekoa" Style="{StaticResource TaulaGoiburua}" />
+                                    <Label x:Name="berriaGoiburua" Grid.Column="2" Text="Berria" Style="{StaticResource TaulaGoiburua}" />
+                                </Grid>
+                                <!-- Aldaketen zerrenda (data, aurreko departamentua eta berria) -->
+                                <CollectionView x:Name="historikoZerrenda" HeightRequest="190">
+                                    <CollectionView.EmptyView>
+                                        <Label Text="Ez dago aldaketarik." Style="{StaticResource Azpititulua}" Margin="10,16,0,0" />
+                                    </CollectionView.EmptyView>
+                                    <CollectionView.ItemTemplate>
+                                        <DataTemplate>
+                                            <VerticalStackLayout Spacing="0">
+                                                <Grid ColumnDefinitions="140,*,*" ColumnSpacing="8" Padding="10,11">
+                                                    <Label Grid.Column="0" Text="{Binding Data, StringFormat='{0:yyyy-MM-dd HH:mm}'}"
+                                                           FontSize="13" VerticalOptions="Center" />
+                                                    <Label Grid.Column="1" Text="{Binding AurrekoDepartamentua}" FontSize="13"
+                                                           VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                                    <Label Grid.Column="2" Text="{Binding DepartamentuBerria, StringFormat='→ {0}'}" FontSize="13"
+                                                           FontAttributes="Bold" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                                </Grid>
+                                                <BoxView />
+                                            </VerticalStackLayout>
+                                        </DataTemplate>
+                                    </CollectionView.ItemTemplate>
+                                </CollectionView>
+                            </VerticalStackLayout>
+
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </Border>
+
+                <!-- Langile berriaren alta edo langilearen aldaketa -->
+                <Border x:Name="altaPanel" Style="{StaticResource Txartela}" IsVisible="False">
+                    <ScrollView>
+                        <VerticalStackLayout Spacing="18">
+                            <Label x:Name="altaTitulua" Text="Langile berria" FontSize="20" FontAttributes="Bold" TextTransform="Uppercase" />
+                            <Label Text="* nahitaezko eremuak" Style="{StaticResource Azpititulua}" />
+
+                            <!-- Datu pertsonalak -->
+                            <Label Text="Datu pertsonalak" Style="{StaticResource Atala}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowSpacing="18"
+                                  RowDefinitions="Auto,Auto,Auto,Auto">
+
+                                <!-- NAN eta egoera -->
+                                <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="3">
+                                    <Label Text="NAN *" Style="{StaticResource Eremua}" />
+                                    <Entry x:Name="nanEntry" Placeholder="12345678Z" MaxLength="10" TextChanged="Alta_Aldatuta" />
+                                    <Label Text="8 zenbaki + letra (adib.: 12345678Z). NIE: X1234567L" Style="{StaticResource Laguntza}" />
+                                    <Label x:Name="nanErrorea" Style="{StaticResource ErroreTestua}" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="3">
+                                    <Label Text="Egoera" Style="{StaticResource Eremua}" />
+                                    <Picker x:Name="egoeraPicker" />
+                                </VerticalStackLayout>
+
+                                <!-- Izena eta abizenak -->
+                                <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="3">
+                                    <Label Text="Izena *" Style="{StaticResource Eremua}" />
+                                    <Entry x:Name="izenaEntry" Placeholder="Ane" MaxLength="60" TextChanged="Alta_Aldatuta" />
+                                    <Label x:Name="izenaErrorea" Style="{StaticResource ErroreTestua}" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="3">
+                                    <Label Text="Abizenak *" Style="{StaticResource Eremua}" />
+                                    <Entry x:Name="abizenakEntry" Placeholder="Etxeberria Goikoetxea" MaxLength="60" TextChanged="Alta_Aldatuta" />
+                                    <Label x:Name="abizenakErrorea" Style="{StaticResource ErroreTestua}" />
+                                </VerticalStackLayout>
+
+                                <!-- Herria (aukerakoa) eta telefonoa -->
+                                <VerticalStackLayout Grid.Row="2" Grid.Column="0" Spacing="3">
+                                    <Label Text="Herria" Style="{StaticResource Eremua}" />
+                                    <Entry x:Name="herriaEntry" Placeholder="Bilbo" MaxLength="60" TextChanged="Alta_Aldatuta" />
+                                    <Label x:Name="herriaErrorea" Style="{StaticResource ErroreTestua}" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Row="2" Grid.Column="1" Spacing="3">
+                                    <Label Text="Telefonoa" Style="{StaticResource Eremua}" />
+                                    <Entry x:Name="telefonoaEntry" Placeholder="612 345 678" Keyboard="Telephone" MaxLength="17"
+                                           TextChanged="Alta_Aldatuta" />
+                                    <Label Text="9 zenbaki, 6, 7, 8 edo 9z hasita (adib.: 612 345 678 edo +34 612 345 678)"
+                                           Style="{StaticResource Laguntza}" />
+                                    <Label x:Name="telefonoaErrorea" Style="{StaticResource ErroreTestua}" />
+                                </VerticalStackLayout>
+
+                                <!-- Jaiotze-data (herriaren azpian) eta emaila -->
+                                <VerticalStackLayout Grid.Row="3" Grid.Column="0" Spacing="3">
+                                    <Label Text="Jaiotze-data" Style="{StaticResource Eremua}" />
+                                    <DatePicker x:Name="jaiotzeDataPicker" DateSelected="Alta_Aldatuta" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Row="3" Grid.Column="1" Spacing="3">
+                                    <Label Text="Emaila *" Style="{StaticResource Eremua}" />
+                                    <Entry x:Name="emailaEntry" Placeholder="izena@enpresa.eus" Keyboard="Email" MaxLength="80"
+                                           TextChanged="Alta_Aldatuta" />
+                                    <Label x:Name="emailaErrorea" Style="{StaticResource ErroreTestua}" />
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <!-- Datu pertsonalak eta lan-datuen arteko marra -->
+                            <BoxView />
+
+                            <!-- Lan-datuak -->
+                            <Label Text="Lan-datuak" Style="{StaticResource Atala}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowSpacing="18"
+                                  RowDefinitions="Auto,Auto">
+
+                                <!-- Kontratazio-data eta soldata -->
+                                <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="3">
+                                    <Label Text="Kontratazio-data *" Style="{StaticResource Eremua}" />
+                                    <DatePicker x:Name="kontratazioDataPicker" DateSelected="Alta_Aldatuta" />
+                                    <Label x:Name="kontratazioErrorea" Style="{StaticResource ErroreTestua}" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="3">
+                                    <Label Text="Soldata (€)" Style="{StaticResource Eremua}" />
+                                    <Entry x:Name="soldataEntry" Placeholder="1850,00" Keyboard="Numeric" MaxLength="12"
+                                           TextChanged="Alta_Aldatuta" />
+                                    <Label Text="Zenbaki positiboa (adib.: 1850 edo 1850,50)" Style="{StaticResource Laguntza}" />
+                                    <Label x:Name="soldataErrorea" Style="{StaticResource ErroreTestua}" />
+                                </VerticalStackLayout>
+
+                                <!-- Departamentua eta lanpostua -->
+                                <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="3">
+                                    <Label Text="Departamentua *" Style="{StaticResource Eremua}" />
+                                    <Picker x:Name="departamentuPicker" SelectedIndexChanged="Alta_Aldatuta" />
+                                    <Label x:Name="departamentuErrorea" Style="{StaticResource ErroreTestua}" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="3">
+                                    <Label Text="Lanpostua *" Style="{StaticResource Eremua}" />
+                                    <Entry x:Name="lanpostuaEntry" Placeholder="Garatzailea" MaxLength="60" TextChanged="Alta_Aldatuta" />
+                                    <Label x:Name="lanpostuaErrorea" Style="{StaticResource ErroreTestua}" />
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <Label x:Name="altaOharra" Style="{StaticResource Laguntza}"
+                                   Text="Gorde botoia aktibatzeko, bete nahitaezko eremu guztiak (*) eta zuzendu erroreak." />
+
+                            <!-- Gorde (nahitaezko eremuak bete arte desaktibatuta) eta Utzi botoiak -->
+                            <HorizontalStackLayout Spacing="10" Margin="0,10,0,0">
+                                <Button x:Name="gordeBtn" Text="Gorde" Style="{StaticResource BotoiNagusia}"
+                                        IsEnabled="False" Clicked="Gorde_Clicked" />
+                                <Button Text="Utzi" Style="{StaticResource BotoiBigarrena}" Clicked="Utzi_Clicked" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </Border>
+
+            </Grid>
+        </Grid>
+    </Grid>
+</ContentPage>
