@@ -46,6 +46,16 @@ public class TarteSlidea : ContentView
     bool ezkerrekoaMugitzen;
 
     /// <summary>
+    /// Azken sakatzearen X posizioa (ukipen-arrastea hasteko).
+    /// </summary>
+    double? azkenPresioaX;
+
+    /// <summary>
+    /// Ukipen-arrastea hasi zen X posizioa (null: ez dago arrasterik).
+    /// </summary>
+    double? hasieraX;
+
+    /// <summary>
     /// Balioak biribiltzeko pausoa.
     /// </summary>
     public double Pausoa { get; set; } = 50;
@@ -105,6 +115,7 @@ public class TarteSlidea : ContentView
         sagua.PointerPressed += (_, e) =>
         {
             if (e.GetPosition(kontainerra) is not Point p) return;
+            azkenPresioaX = p.X;
             arrastatzen = true;
             ezkerrekoaMugitzen = EzkerrekoaHautatu(p.X);
             Mugitu(p.X);
@@ -118,6 +129,26 @@ public class TarteSlidea : ContentView
         sagua.PointerReleased += (_, _) => arrastatzen = false;
         sagua.PointerExited += (_, _) => arrastatzen = false;
         kontainerra.GestureRecognizers.Add(sagua);
+
+        // Ukipen-pantailak (mugikorrak): hatza arrastatzean. Hasierako puntua PointerPressed-ek gordetzen du
+        var arrastea = new PanGestureRecognizer();
+        arrastea.PanUpdated += (_, e) =>
+        {
+            switch (e.StatusType)
+            {
+                case GestureStatus.Started:
+                    hasieraX = azkenPresioaX;
+                    break;
+                case GestureStatus.Running:
+                    if (hasieraX is double x)
+                        Mugitu(x + e.TotalX);
+                    break;
+                default:
+                    hasieraX = null;
+                    break;
+            }
+        };
+        kontainerra.GestureRecognizers.Add(arrastea);
 
         Content = kontainerra;
     }

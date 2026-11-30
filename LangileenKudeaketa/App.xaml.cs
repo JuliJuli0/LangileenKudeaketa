@@ -12,6 +12,12 @@ public partial class App : Application
     {
         // Aplikazioak Windowsen gai aktiboa jarraitzen du (argia edo iluna), lehenetsita
         InitializeComponent();
+
+#if ANDROID
+        // Teklatua agertzean pantaila txikitu, idazten ari den eremua ez estaltzeko
+        Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Application.SetWindowSoftInputModeAdjust(
+            this, Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.WindowSoftInputModeAdjust.Resize);
+#endif
     }
 
     /// <summary>
@@ -19,13 +25,17 @@ public partial class App : Application
     /// </summary>
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        return new Window(new AppShell())
+        var leihoa = new Window(new AppShell()) { Title = "Langileen kudeaketa" };
+
+        // Tamainak ordenagailuetan soilik (mugikorretan leihoak pantaila osoa hartzen du)
+        if (DeviceInfo.Idiom == DeviceIdiom.Desktop)
         {
-            Title = "Langileen kudeaketa",
-            Width = 1360,
-            Height = 820,
-            MinimumWidth = 1100,
-            MinimumHeight = 700
-        };
+            leihoa.Width = 1360;
+            leihoa.Height = 820;
+            leihoa.MinimumWidth = 1100;
+            leihoa.MinimumHeight = 700;
+        }
+
+        return leihoa;
     }
 }
