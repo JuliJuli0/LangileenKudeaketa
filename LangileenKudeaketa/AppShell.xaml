@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!-- Nabigazio nagusia: ezkerreko menu finkoa ("flyout") -->
+<!-- Nabigazio nagusia: ezkerreko menu finkoa ("flyout"); pantaila estuetan (mugikorrak) hanburgesa-menua -->
 <Shell
     x:Class="LangileenKudeaketa.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -8,7 +8,10 @@
     Title="Langileen kudeaketa"
     FlyoutBehavior="Locked"
     FlyoutWidth="240"
-    FlyoutBackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#0B1220}">
+    FlyoutBackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#0B1220}"
+    Shell.BackgroundColor="{AppThemeBinding Light=#2563EB, Dark=#172554}"
+    Shell.ForegroundColor="White"
+    Shell.TitleColor="White">
 
     <!-- Menuaren goiburua: aplikazioaren izena -->
     <Shell.FlyoutHeader>

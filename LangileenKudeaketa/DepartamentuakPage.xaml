@@ -5,25 +5,158 @@
              Title="Departamentuak"
              Shell.NavBarIsVisible="False">
 
+    <ContentPage.Resources>
+        <!-- Departamentuen errenkada, pantaila zabaletan -->
+        <DataTemplate x:Key="DepartamentuTxantiloiZabala">
+            <!-- Errenkada bakoitza: kodea, izena, kokapena, arduraduna eta langile kopurua -->
+            <Grid ColumnDefinitions="90,*,*,*,90" ColumnSpacing="8" Padding="10,10">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup Name="CommonStates">
+                        <VisualState Name="Normal" />
+                        <VisualState Name="Selected">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AukeratuaArgia}, Dark={StaticResource AukeratuaIluna}}" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+                <Label Grid.Column="0" Text="{Binding Kodea}" VerticalOptions="Center" />
+                <Label Grid.Column="1" Text="{Binding Izena}" FontAttributes="Bold" VerticalOptions="Center"
+                       LineBreakMode="TailTruncation" />
+                <Label Grid.Column="2" Text="{Binding Kokapena}" VerticalOptions="Center"
+                       LineBreakMode="TailTruncation" />
+                <Label Grid.Column="3" Text="{Binding ArduradunaIzena}" VerticalOptions="Center"
+                       LineBreakMode="TailTruncation">
+                    <!-- Arduraduna bajan jarri bada, gorriz -->
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding ArduradunaFaltaDa}" Value="True">
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ErroreaArgia}, Dark={StaticResource ErroreaIluna}}" />
+                            <Setter Property="FontAttributes" Value="Bold" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <Label Grid.Column="4" Text="{Binding LangileKopurua}" VerticalOptions="Center" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- Departamentuen errenkada, pantaila estuetan (mugikorrak): izena, kodea · kokapena, arduraduna eta langile kopurua -->
+        <DataTemplate x:Key="DepartamentuTxantiloiEstua">
+            <Grid ColumnDefinitions="*,90" ColumnSpacing="8" Padding="10,10">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup Name="CommonStates">
+                        <VisualState Name="Normal" />
+                        <VisualState Name="Selected">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AukeratuaArgia}, Dark={StaticResource AukeratuaIluna}}" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding Izena}" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                    <Label Style="{StaticResource Laguntza}" FontSize="12" LineBreakMode="TailTruncation">
+                        <Label.Text>
+                            <MultiBinding StringFormat="{}{0} · {1}">
+                                <Binding Path="Kodea" />
+                                <Binding Path="Kokapena" />
+                            </MultiBinding>
+                        </Label.Text>
+                    </Label>
+                    <Label Text="{Binding ArduradunaIzena}" FontSize="12" LineBreakMode="TailTruncation">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding ArduradunaFaltaDa}" Value="True">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ErroreaArgia}, Dark={StaticResource ErroreaIluna}}" />
+                                <Setter Property="FontAttributes" Value="Bold" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </VerticalStackLayout>
+                <Label Grid.Column="1" Text="{Binding LangileKopurua}" VerticalOptions="Center" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- Departamentuko langileen errenkada, pantaila zabaletan -->
+        <DataTemplate x:Key="LangileTxantiloiZabala">
+            <Grid ColumnDefinitions="100,*,*,80,44" ColumnSpacing="8" Padding="8,6"
+                  ToolTipProperties.Text="Klik bikoitza: langilearen fitxa ireki">
+                <!-- Klik bikoitza: langilea Langileak pantailan aukeratuta ireki -->
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer NumberOfTapsRequired="2" Tapped="Langilea_Ireki" />
+                </Grid.GestureRecognizers>
+                <Label Grid.Column="0" Text="{Binding Nan}" VerticalOptions="Center" />
+                <Label Grid.Column="1" Text="{Binding IzenOsoa}" FontAttributes="Bold" VerticalOptions="Center"
+                       LineBreakMode="TailTruncation" />
+                <Label Grid.Column="2" Text="{Binding Lanpostua}" VerticalOptions="Center"
+                       LineBreakMode="TailTruncation" />
+                <Label Grid.Column="3" Text="{Binding Egoera}" Style="{StaticResource TxapaTestua}"
+                       VerticalOptions="Center">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding Aktiboa}" Value="False">
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ArriskuaTestuaArgia}, Dark={StaticResource ArriskuaTestuaIluna}}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <!-- Eskuinean: langilearen fitxa Langileak pantailan irekitzeko esteka -->
+                <Button Grid.Column="4" Style="{StaticResource BotoiGezia}" Clicked="Langilea_Ireki"
+                        ToolTipProperties.Text="Langilearen fitxa ireki" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- Departamentuko langileen errenkada, pantaila estuetan: izena eta NAN · lanpostua, egoera eta gezia -->
+        <DataTemplate x:Key="LangileTxantiloiEstua">
+            <Grid ColumnDefinitions="*,80,44" ColumnSpacing="8" Padding="8,6">
+                <!-- Klik bikoitza: langilea Langileak pantailan aukeratuta ireki -->
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer NumberOfTapsRequired="2" Tapped="Langilea_Ireki" />
+                </Grid.GestureRecognizers>
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding IzenOsoa}" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                    <Label Style="{StaticResource Laguntza}" FontSize="12" LineBreakMode="TailTruncation">
+                        <Label.Text>
+                            <MultiBinding StringFormat="{}{0} · {1}">
+                                <Binding Path="Nan" />
+                                <Binding Path="Lanpostua" />
+                            </MultiBinding>
+                        </Label.Text>
+                    </Label>
+                </VerticalStackLayout>
+                <Label Grid.Column="1" Text="{Binding Egoera}" Style="{StaticResource TxapaTestua}" VerticalOptions="Center">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding Aktiboa}" Value="False">
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ArriskuaTestuaArgia}, Dark={StaticResource ArriskuaTestuaIluna}}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <Button Grid.Column="2" Style="{StaticResource BotoiGezia}" Clicked="Langilea_Ireki" />
+            </Grid>
+        </DataTemplate>
+    </ContentPage.Resources>
+
     <!-- Orriaren egitura: goiburua eta edukia -->
-    <Grid RowDefinitions="Auto,*" Padding="28" RowSpacing="24">
+    <!-- Pantaila estuetan (mugikorrak) zutabe bakarra: zerrenda edo formularioa (ikus Egokitu) -->
+    <Grid x:Name="erroa" RowDefinitions="Auto,*" Padding="28" RowSpacing="24">
 
         <!-- Goiburua -->
-        <VerticalStackLayout Grid.Row="0">
+        <VerticalStackLayout x:Name="izenburuaBlokea" Grid.Row="0">
             <Label Text="Departamentuak" Style="{StaticResource Izenburua}" />
             <Label Text="Departamentuen kudeaketa (gehitu, aldatu eta ezabatu) eta bertako langileak" Style="{StaticResource Azpititulua}" />
         </VerticalStackLayout>
 
         <!-- Edukia: ezkerrean departamentuen zerrenda, eskuinean formularioa eta departamentuko langileak -->
-        <Grid Grid.Row="1" ColumnDefinitions="3*,2*" ColumnSpacing="24">
+        <Grid x:Name="edukiaGrid" Grid.Row="1" ColumnDefinitions="3*,2*" ColumnSpacing="24">
 
             <!-- Ezkerra: departamentuen zerrenda -->
-            <Border Grid.Column="0" Style="{StaticResource Txartela}">
+            <Border x:Name="zerrendaPanel" Grid.Column="0" Style="{StaticResource Txartela}">
                 <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16">
-                    <Label Grid.Row="0" Text="Departamentuen zerrenda" Style="{StaticResource Atala}" />
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <Label Text="Departamentuen zerrenda" Style="{StaticResource Atala}" VerticalOptions="Center" />
+                        <!-- Pantaila estuetan: departamentu berria sortzeko formularioa ireki -->
+                        <Button x:Name="berriaEstuaBtn" Grid.Column="1" Text="+ Berria" Style="{StaticResource BotoiNagusia}"
+                                IsVisible="False" Clicked="BerriaEstua_Clicked" />
+                    </Grid>
 
                     <!-- Taularen goiburua: klik bikoitzez A-Z / Z-A ordenatu -->
-                    <Grid Grid.Row="1" ColumnDefinitions="90,*,*,*,90" Style="{StaticResource TaulaGoiburuaErrenkada}">
+                    <Grid x:Name="depGoiburua" Grid.Row="1" ColumnDefinitions="90,*,*,*,90" Style="{StaticResource TaulaGoiburuaErrenkada}">
                         <Label x:Name="kodeaGoiburua" Grid.Column="0" Text="Kodea" Style="{StaticResource TaulaGoiburua}" />
                         <Label x:Name="depIzenaGoiburua" Grid.Column="1" Text="Izena" Style="{StaticResource TaulaGoiburua}" />
                         <Label x:Name="kokapenaGoiburua" Grid.Column="2" Text="Kokapena" Style="{StaticResource TaulaGoiburua}" />
@@ -33,54 +166,26 @@
 
                     <!-- Departamentuen zerrenda: bat aukeratzean bere datuak formularioan kargatzen dira -->
                     <CollectionView x:Name="departamentuZerrenda" Grid.Row="2" SelectionMode="Single"
+                                    ItemTemplate="{StaticResource DepartamentuTxantiloiZabala}"
                                     SelectionChanged="Departamentua_Aukeratuta">
                         <CollectionView.EmptyView>
                             <Label Text="Ez dago departamenturik. Sortu bat eskuineko formularioan."
                                    Style="{StaticResource Azpititulua}" HorizontalTextAlignment="Center" Margin="0,30,0,0" />
                         </CollectionView.EmptyView>
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate>
-                                <!-- Errenkada bakoitza: kodea, izena, kokapena, arduraduna eta langile kopurua -->
-                                <Grid ColumnDefinitions="90,*,*,*,90" ColumnSpacing="8" Padding="10,10">
-                                    <VisualStateManager.VisualStateGroups>
-                                        <VisualStateGroup Name="CommonStates">
-                                            <VisualState Name="Normal" />
-                                            <VisualState Name="Selected">
-                                                <VisualState.Setters>
-                                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AukeratuaArgia}, Dark={StaticResource AukeratuaIluna}}" />
-                                                </VisualState.Setters>
-                                            </VisualState>
-                                        </VisualStateGroup>
-                                    </VisualStateManager.VisualStateGroups>
-                                    <Label Grid.Column="0" Text="{Binding Kodea}" VerticalOptions="Center" />
-                                    <Label Grid.Column="1" Text="{Binding Izena}" FontAttributes="Bold" VerticalOptions="Center"
-                                           LineBreakMode="TailTruncation" />
-                                    <Label Grid.Column="2" Text="{Binding Kokapena}" VerticalOptions="Center"
-                                           LineBreakMode="TailTruncation" />
-                                    <Label Grid.Column="3" Text="{Binding ArduradunaIzena}" VerticalOptions="Center"
-                                           LineBreakMode="TailTruncation">
-                                        <!-- Arduraduna bajan jarri bada, gorriz -->
-                                        <Label.Triggers>
-                                            <DataTrigger TargetType="Label" Binding="{Binding ArduradunaFaltaDa}" Value="True">
-                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ErroreaArgia}, Dark={StaticResource ErroreaIluna}}" />
-                                                <Setter Property="FontAttributes" Value="Bold" />
-                                            </DataTrigger>
-                                        </Label.Triggers>
-                                    </Label>
-                                    <Label Grid.Column="4" Text="{Binding LangileKopurua}" VerticalOptions="Center" />
-                                </Grid>
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
                     </CollectionView>
                 </Grid>
             </Border>
 
-            <!-- Eskuina -->
-            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="24">
+            <!-- Eskuina: pantaila zabaletan altuera finkoa (ScrollView-aren altuera); estuetan "scroll" egin daiteke -->
+            <ScrollView x:Name="eskuinScroll" Grid.Column="1">
+            <Grid x:Name="eskuinekoPanela" RowDefinitions="Auto,*" RowSpacing="24">
 
                 <!-- Departamentuaren datuak -->
                 <Border Grid.Row="0" Style="{StaticResource Txartela}">
                     <VerticalStackLayout Spacing="16">
+                        <!-- Pantaila estuetan: zerrendara itzuli -->
+                        <Button x:Name="atzeraBtn" Text="‹ Zerrendara" Style="{StaticResource BotoiBigarrena}" HorizontalOptions="Start"
+                                IsVisible="False" Clicked="Atzera_Clicked" />
                         <Label x:Name="formularioTitulua" Text="Departamentu berria" Style="{StaticResource Atala}" />
 
                         <!-- Izena (nahitaezkoa) -->
@@ -132,49 +237,24 @@
                         <Label Grid.Row="0" Text="Departamentuko langileak" Style="{StaticResource Atala}" />
                         <Label Grid.Row="1" Text="Klik bikoitza (edo gezia): langilea Langileak pantailan ireki" Style="{StaticResource Azpititulua}" FontSize="12" />
                         <!-- Zerrendaren goiburua -->
-                        <Grid Grid.Row="2" ColumnDefinitions="100,*,*,80,44" Style="{StaticResource TaulaGoiburuaErrenkada}" Padding="8,8">
+                        <Grid x:Name="langGoiburua" Grid.Row="2" ColumnDefinitions="100,*,*,80,44" Style="{StaticResource TaulaGoiburuaErrenkada}" Padding="8,8">
                             <Label x:Name="nanGoiburua" Grid.Column="0" Text="NAN" Style="{StaticResource TaulaGoiburua}" />
                             <Label x:Name="langIzenaGoiburua" Grid.Column="1" Text="Izena" Style="{StaticResource TaulaGoiburua}" />
                             <Label x:Name="lanpostuaGoiburua" Grid.Column="2" Text="Lanpostua" Style="{StaticResource TaulaGoiburua}" />
                             <Label x:Name="egoeraGoiburua" Grid.Column="3" Text="Egoera" Style="{StaticResource TaulaGoiburua}" />
                         </Grid>
                         <!-- Aukeratutako departamentuan lan egiten duten langileak -->
-                        <CollectionView x:Name="langileZerrenda" Grid.Row="3" SelectionMode="None">
+                        <CollectionView x:Name="langileZerrenda" Grid.Row="3" SelectionMode="None"
+                                        ItemTemplate="{StaticResource LangileTxantiloiZabala}">
                             <CollectionView.EmptyView>
                                 <Label Text="Ez dago langilerik." Style="{StaticResource Azpititulua}" Margin="0,16,0,0" />
                             </CollectionView.EmptyView>
-                            <CollectionView.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid ColumnDefinitions="100,*,*,80,44" ColumnSpacing="8" Padding="8,6"
-                                          ToolTipProperties.Text="Klik bikoitza: langilearen fitxa ireki">
-                                        <!-- Klik bikoitza: langilea Langileak pantailan aukeratuta ireki -->
-                                        <Grid.GestureRecognizers>
-                                            <TapGestureRecognizer NumberOfTapsRequired="2" Tapped="Langilea_Ireki" />
-                                        </Grid.GestureRecognizers>
-                                        <Label Grid.Column="0" Text="{Binding Nan}" VerticalOptions="Center" />
-                                        <Label Grid.Column="1" Text="{Binding IzenOsoa}" FontAttributes="Bold" VerticalOptions="Center"
-                                               LineBreakMode="TailTruncation" />
-                                        <Label Grid.Column="2" Text="{Binding Lanpostua}" VerticalOptions="Center"
-                                               LineBreakMode="TailTruncation" />
-                                        <Label Grid.Column="3" Text="{Binding Egoera}" Style="{StaticResource TxapaTestua}"
-                                               VerticalOptions="Center">
-                                            <Label.Triggers>
-                                                <DataTrigger TargetType="Label" Binding="{Binding Aktiboa}" Value="False">
-                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ArriskuaTestuaArgia}, Dark={StaticResource ArriskuaTestuaIluna}}" />
-                                                </DataTrigger>
-                                            </Label.Triggers>
-                                        </Label>
-                                        <!-- Eskuinean: langilearen fitxa Langileak pantailan irekitzeko esteka -->
-                                        <Button Grid.Column="4" Style="{StaticResource BotoiGezia}" Clicked="Langilea_Ireki"
-                                                ToolTipProperties.Text="Langilearen fitxa ireki" />
-                                    </Grid>
-                                </DataTemplate>
-                            </CollectionView.ItemTemplate>
                         </CollectionView>
                     </Grid>
                 </Border>
 
             </Grid>
+            </ScrollView>
         </Grid>
     </Grid>
 </ContentPage>

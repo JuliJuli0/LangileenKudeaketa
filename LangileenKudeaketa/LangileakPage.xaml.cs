@@ -5,8 +5,28 @@ namespace LangileenKudeaketa;
 /// <summary>
 /// Langileak pantaila: bilaketa eta iragazkiak, langileen zerrenda, fitxa, alta/aldaketa eta departamentu-aldaketak.
 /// </summary>
-public partial class LangileakPage : ContentPage
+public partial class LangileakPage : ContentPage, IEgokigarria
 {
+    /// <summary>
+    /// Azken aldiz aplikatutako diseinua (null: oraindik ez da aplikatu; true: estua/mugikorra)
+    /// </summary>
+    bool? estuaZen;
+
+    /// <summary>
+    /// Bilatzailearen jatorrizko laguntza-testua (pantaila zabaletarako).
+    /// </summary>
+    readonly string bilaketaTestuLuzea;
+
+    /// <summary>
+    /// Estatistika-txartelen jatorrizko izenak (pantaila estuetan izen laburrak erabiltzen dira).
+    /// </summary>
+    readonly Dictionary<Label, string> estatistikaIzenak = new();
+
+    /// <summary>
+    /// Nabigazio-barrako "+ Berria" botoia (menua ezkutuan dagoenean).
+    /// </summary>
+    readonly ToolbarItem berriaTresna;
+
     /// <summary>
     /// Aukeratutako langilea (aldatzen ari bagara, aldatzen ari dena)
     /// </summary>
@@ -104,6 +124,128 @@ public partial class LangileakPage : ContentPage
         // Kontratazio-data eta jaiotze-data ezin dira etorkizunekoak izan
         kontratazioDataPicker.MaximumDate = DateTime.Today;
         jaiotzeDataPicker.MaximumDate = DateTime.Today;
+
+        bilaketaTestuLuzea = bilatzaileaEntry.Placeholder;
+        berriaTresna = new ToolbarItem { Text = "+ Berria" };
+        berriaTresna.Clicked += (s, e) => Berria_Clicked(this, e);
+        SizeChanged += (_, _) => Egokitu();
+    }
+
+    // ---------- Diseinu moldagarria (mugikorrak) ----------
+
+    /// <summary>
+    /// Diseinua orriaren zabaleraren arabera egokitu: pantaila estuetan zutabe bakarra
+    /// (zerrenda edo fitxa, ez biak batera), errenkada laburragoak eta formularioak zutabe bakarrean.
+    /// </summary>
+    public void Egokitu()
+    {
+        // Menua ezkutuan badago, nabigazio-barra behar da (hanburgesa-botoia eta izenburua)
+        bool barra = Diseinua.MenuMugikorra;
+        Shell.SetNavBarIsVisible(this, barra);
+        izenburuaBlokea.IsVisible = !barra;
+
+        // Nabigazio-barra badago, "+ Berria" botoia bertan (tokia aurrezteko)
+        if (barra && !ToolbarItems.Contains(berriaTresna)) ToolbarItems.Add(berriaTresna);
+        else if (!barra) ToolbarItems.Remove(berriaTresna);
+
+        bool estua = Diseinua.Estua(this);
+        if (estua != estuaZen)
+        {
+            estuaZen = estua;
+
+            erroa.Padding = estua ? new Thickness(12) : new Thickness(28);
+            erroa.RowSpacing = estua ? 12 : 24;
+            berriaBtn.Text = estua ? "+ Berria" : "+ Langile berria";
+
+            // Estatistikak: pantaila estuetan txartel txikiak, izen laburrekin eta zenbaki txikiagoekin
+            estatistikakGrid.ColumnSpacing = estua ? 6 : 16;
+            string[] izenLaburrak = { "Guztiak", "Aktiboak", "Bajak", "Dept." };
+            var txartelak = estatistikakGrid.Children.OfType<Border>().ToList();
+            for (int i = 0; i < txartelak.Count; i++)
+            {
+                Diseinua.PaddingaEzarri(txartelak[i], estua ? new Thickness(8, 6) : null);
+                if (txartelak[i].Content is not VerticalStackLayout edukia
+                    || edukia.Children.ElementAtOrDefault(0) is not Label izena
+                    || edukia.Children.ElementAtOrDefault(1) is not Label zenbakia) continue;
+
+                estatistikaIzenak.TryAdd(izena, izena.Text);
+                izena.Text = estua && i < izenLaburrak.Length ? izenLaburrak[i] : estatistikaIzenak[izena];
+                if (estua) zenbakia.FontSize = 22;
+                else zenbakia.ClearValue(Label.FontSizeProperty);
+            }
+
+            // Edukia: zerrenda eta fitxa ondoz ondo, edo bakarra
+            edukiaGrid.ColumnDefinitions = Diseinua.Zutabeak(estua ? "*" : "3*,2*");
+            edukiaGrid.ColumnSpacing = estua ? 0 : 24;
+            Grid.SetColumn(eskuinekoPanela, estua ? 0 : 1);
+
+            Diseinua.PaddingaEzarri(zerrendaPanel, estua ? new Thickness(12) : null);
+            zerrendaGrid.RowSpacing = estua ? 12 : 18;
+            bilaketaGrid.ColumnDefinitions = Diseinua.Zutabeak(estua ? "*,120" : "*,150");
+            bilatzaileaEntry.Placeholder = estua ? "Bilatu..." : bilaketaTestuLuzea;
+            iragaziGrid.ColumnDefinitions = Diseinua.Zutabeak(estua ? "*,*" : "170,300");
+            iragaziGrid.HorizontalOptions = estua ? LayoutOptions.Fill : LayoutOptions.Start;
+
+            // Taula: pantaila estuetan Izena, Soldata eta Egoera soilik (lanpostua eta departamentua izenaren azpian)
+            Diseinua.GoiburuaEgokitu(taulaGoiburua, estua, "110,*,*,*,*,110,90", "*,90,80",
+                new[] { nanGoiburua, izenaGoiburua, lanpostuaGoiburua, departamentuaGoiburua, herriaGoiburua, soldataGoiburua, egoeraGoiburua },
+                new[] { izenaGoiburua, soldataGoiburua, egoeraGoiburua });
+            langileZerrenda.ItemTemplate = (DataTemplate)Resources[estua ? "LangileTxantiloiEstua" : "LangileTxantiloiZabala"];
+
+            // Alta-formularioa: bi zutabe edo bat
+            Diseinua.Berrantolatu(altaPertsonalGrid, estua ? 1 : null);
+            Diseinua.Berrantolatu(altaLanGrid, estua ? 1 : null);
+
+            atzeraXehetasunBtn.IsVisible = estua;
+            atzeraAltaBtn.IsVisible = estua;
+        }
+
+        PanelakEgokitu();
+    }
+
+    /// <summary>
+    /// Pantaila estuetan zerrenda edo fitxa/formularioa erakutsi (ez biak batera).
+    /// </summary>
+    void PanelakEgokitu()
+    {
+        bool estua = estuaZen == true;
+        bool irekita = xehetasunPanel.IsVisible || altaPanel.IsVisible;
+
+        zerrendaPanel.IsVisible = !estua || !irekita;
+        eskuinekoPanela.IsVisible = !estua || irekita;
+        // Nabigazio-barra badago, izenburua eta "+ Berria" bertan daude: goiburua ez da behar
+        goiburuaGrid.IsVisible = !Shell.GetNavBarIsVisible(this) && (!estua || !irekita);
+        estatistikakGrid.IsVisible = !estua || !irekita;
+    }
+
+    /// <summary>
+    /// "‹ Zerrendara" botoia (pantaila estuetan): fitxa itxi eta zerrendara itzuli.
+    /// </summary>
+    void Atzera_Clicked(object sender, EventArgs e)
+    {
+        unekoa = null;
+        editatzen = false;
+        // Aukeraketa kendu, langile bera berriro sakatzean fitxa ireki dadin
+        langileZerrenda.SelectedItem = null;
+        Panelak(false, false);
+    }
+
+    /// <summary>
+    /// Android-eko atzera botoia: fitxa edo formularioa irekita badago (pantaila estuetan), zerrendara itzuli.
+    /// </summary>
+    protected override bool OnBackButtonPressed()
+    {
+        if (estuaZen == true && altaPanel.IsVisible)
+        {
+            Utzi_Clicked(this, EventArgs.Empty);
+            return true;
+        }
+        if (estuaZen == true && xehetasunPanel.IsVisible)
+        {
+            Atzera_Clicked(this, EventArgs.Empty);
+            return true;
+        }
+        return base.OnBackButtonPressed();
     }
 
     /// <summary>
@@ -315,6 +457,7 @@ public partial class LangileakPage : ContentPage
         xehetasunPanel.IsVisible = xehetasuna;
         altaPanel.IsVisible = alta;
         hutsaPanel.IsVisible = !xehetasuna && !alta;
+        PanelakEgokitu();
     }
 
     // ---------- Aktiboak eta Bajakoak txartelak ----------

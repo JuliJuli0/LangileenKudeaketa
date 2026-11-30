@@ -3,8 +3,18 @@ namespace LangileenKudeaketa;
 /// <summary>
 /// Departamentuak pantaila: departamentuen zerrenda, formularioa (gehitu, aldatu, ezabatu) eta departamentuko langileak.
 /// </summary>
-public partial class DepartamentuakPage : ContentPage
+public partial class DepartamentuakPage : ContentPage, IEgokigarria
 {
+    /// <summary>
+    /// Azken aldiz aplikatutako diseinua (null: oraindik ez da aplikatu; true: estua/mugikorra)
+    /// </summary>
+    bool? estuaZen;
+
+    /// <summary>
+    /// Pantaila estuetan: true bada formularioa erakusten da; false bada, departamentuen zerrenda.
+    /// </summary>
+    bool formularioaIrekita;
+
     /// <summary>
     /// Aukeratutako departamentua (null: berria)
     /// </summary>
@@ -67,6 +77,137 @@ public partial class DepartamentuakPage : ContentPage
         langileOrdena.Gehitu("izena", langIzenaGoiburua);
         langileOrdena.Gehitu("lanpostua", lanpostuaGoiburua);
         langileOrdena.Gehitu("egoera", egoeraGoiburua);
+
+        SizeChanged += (_, _) => Egokitu();
+        eskuinScroll.SizeChanged += (_, _) => EskuinAltueraEgokitu();
+    }
+
+    // ---------- Diseinu moldagarria (mugikorrak) ----------
+
+    /// <summary>
+    /// Diseinua orriaren zabaleraren arabera egokitu: pantaila estuetan zutabe bakarra
+    /// (zerrenda edo formularioa, ez biak batera) eta errenkada laburragoak.
+    /// </summary>
+    public void Egokitu()
+    {
+        // Menua ezkutuan badago, nabigazio-barra behar da (hanburgesa-botoia eta izenburua)
+        bool barra = Diseinua.MenuMugikorra;
+        Shell.SetNavBarIsVisible(this, barra);
+        izenburuaBlokea.IsVisible = !barra;
+
+        bool estua = Diseinua.Estua(this);
+        if (estua != estuaZen)
+        {
+            estuaZen = estua;
+
+            erroa.Padding = estua ? new Thickness(12) : new Thickness(28);
+            erroa.RowSpacing = estua ? 12 : 24;
+
+            edukiaGrid.ColumnDefinitions = Diseinua.Zutabeak(estua ? "*" : "3*,2*");
+            edukiaGrid.ColumnSpacing = estua ? 0 : 24;
+            Grid.SetColumn(eskuinScroll, estua ? 0 : 1);
+            Diseinua.PaddingaEzarri(zerrendaPanel, estua ? new Thickness(12) : null);
+
+            // Departamentuen taula: pantaila estuetan Izena eta Langileak (kodea, kokapena eta arduraduna izenaren azpian)
+            Diseinua.GoiburuaEgokitu(depGoiburua, estua, "90,*,*,*,90", "*,90",
+                new[] { kodeaGoiburua, depIzenaGoiburua, kokapenaGoiburua, arduradunaGoiburua, langileKopuruaGoiburua },
+                new[] { depIzenaGoiburua, langileKopuruaGoiburua });
+            departamentuZerrenda.ItemTemplate = (DataTemplate)Resources[estua ? "DepartamentuTxantiloiEstua" : "DepartamentuTxantiloiZabala"];
+
+            // Departamentuko langileak: pantaila estuetan Izena eta Egoera (NAN eta lanpostua izenaren azpian)
+            Diseinua.GoiburuaEgokitu(langGoiburua, estua, "100,*,*,80,44", "*,80,44",
+                new[] { nanGoiburua, langIzenaGoiburua, lanpostuaGoiburua, egoeraGoiburua },
+                new[] { langIzenaGoiburua, egoeraGoiburua });
+            langileZerrenda.ItemTemplate = (DataTemplate)Resources[estua ? "LangileTxantiloiEstua" : "LangileTxantiloiZabala"];
+
+            // Pantaila estuetan eskuineko zatia "scroll"-arekin: langileen zerrendak altuera finkoa du
+            eskuinekoPanela.RowDefinitions = new RowDefinitionCollection
+            {
+                new RowDefinition(GridLength.Auto),
+                new RowDefinition(estua ? GridLength.Auto : GridLength.Star)
+            };
+            eskuinekoPanela.RowSpacing = estua ? 12 : 24;
+            langileZerrenda.HeightRequest = estua ? 320 : -1;
+            eskuinScroll.VerticalScrollBarVisibility = estua ? ScrollBarVisibility.Default : ScrollBarVisibility.Never;
+
+            berriaEstuaBtn.IsVisible = estua;
+            atzeraBtn.IsVisible = estua;
+        }
+
+        EskuinAltueraEgokitu();
+        PanelakEgokitu();
+    }
+
+    /// <summary>
+    /// Pantaila zabaletan eskuineko zatiak ScrollView-aren altuera bera du (langileen zerrendak gainerako tartea hartzen du).
+    /// </summary>
+    void EskuinAltueraEgokitu()
+    {
+        if (estuaZen == true)
+            eskuinekoPanela.HeightRequest = -1;
+        else if (eskuinScroll.Height > 0)
+            eskuinekoPanela.HeightRequest = eskuinScroll.Height;
+    }
+
+    /// <summary>
+    /// Pantaila estuetan zerrenda edo formularioa erakutsi (ez biak batera).
+    /// </summary>
+    void PanelakEgokitu()
+    {
+        bool estua = estuaZen == true;
+        zerrendaPanel.IsVisible = !estua || !formularioaIrekita;
+        eskuinScroll.IsVisible = !estua || formularioaIrekita;
+    }
+
+    /// <summary>
+    /// Pantaila estuetan formularioa ireki (goitik hasita).
+    /// </summary>
+    void FormularioaIreki()
+    {
+        formularioaIrekita = true;
+        PanelakEgokitu();
+        if (estuaZen == true)
+            _ = eskuinScroll.ScrollToAsync(0, 0, false);
+    }
+
+    /// <summary>
+    /// Pantaila estuetan zerrendara itzuli.
+    /// </summary>
+    void ZerrendaraItzuli()
+    {
+        formularioaIrekita = false;
+        PanelakEgokitu();
+    }
+
+    /// <summary>
+    /// "+ Berria" botoia (pantaila estuetan, zerrendaren goiburuan): formulario hutsa ireki.
+    /// </summary>
+    void BerriaEstua_Clicked(object sender, EventArgs e)
+    {
+        Garbitu();
+        FormularioaIreki();
+    }
+
+    /// <summary>
+    /// "‹ Zerrendara" botoia (pantaila estuetan): formularioa itxi eta zerrendara itzuli.
+    /// </summary>
+    void Atzera_Clicked(object sender, EventArgs e)
+    {
+        Garbitu();
+        ZerrendaraItzuli();
+    }
+
+    /// <summary>
+    /// Android-eko atzera botoia: formularioa irekita badago (pantaila estuetan), zerrendara itzuli.
+    /// </summary>
+    protected override bool OnBackButtonPressed()
+    {
+        if (estuaZen == true && formularioaIrekita)
+        {
+            Atzera_Clicked(this, EventArgs.Empty);
+            return true;
+        }
+        return base.OnBackButtonPressed();
     }
 
     /// <summary>
@@ -85,10 +226,12 @@ public partial class DepartamentuakPage : ContentPage
         {
             departamentuZerrenda.SelectedItem = d;
             Kargatu(d);
+            FormularioaIreki();
         }
         else
         {
             Garbitu();
+            ZerrendaraItzuli();
         }
     }
 
@@ -203,6 +346,7 @@ public partial class DepartamentuakPage : ContentPage
         if (zerrendaEguneratzen) return;
         if (e.CurrentSelection.FirstOrDefault() is not Departamentua d) return;
         Kargatu(d);
+        FormularioaIreki();
     }
 
     /// <summary>
@@ -306,6 +450,7 @@ public partial class DepartamentuakPage : ContentPage
         DatuZerbitzua.EzabatuDepartamentua(unekoa);
         ZerrendaEguneratu();
         Garbitu();
+        ZerrendaraItzuli();
     }
 
     /// <summary>
