@@ -1,6 +1,6 @@
 # Langileen kudeaketa
 
-Enpresa bateko langileak eta departamentuak kudeatzeko mahaigaineko aplikazioa, **.NET MAUI** eta **C#** erabilita egina.
+Enpresa bateko langileak eta departamentuak kudeatzeko aplikazioa (Windows eta Android), **.NET MAUI** eta **C#** erabilita egina.
 
 **Ikasgaia:** Interfazeen Garapena
 **Ariketa:** 11. Enpresa bateko langileen kudeaketa
@@ -45,7 +45,7 @@ Enpresa bateko langileak eta departamentuak kudeatzeko mahaigaineko aplikazioa, 
 | .NET / .NET MAUI | 10 |
 | Hizkuntza | C# |
 | Datu-basea | SQLite (`sqlite-net-pcl`) |
-| Plataforma | Windows 10/11 |
+| Plataformak | Windows 10/11 eta Android 6+ (mugikorra edo emuladorea) |
 | Garapen-ingurunea | Visual Studio Community (.NET MAUI lan-kargarekin) |
 
 ---
@@ -58,6 +58,13 @@ Enpresa bateko langileak eta departamentuak kudeatzeko mahaigaineko aplikazioa, 
    ```
 2. Ireki `LangileenKudeaketa.slnx` Visual Studion.
 3. Aukeratu **Windows Machine** eta sakatu **F5**.
+
+### Android-en exekutatzeko
+
+1. Visual Studion, **Android Emulator** edo konektatutako mugikorra aukeratu (USB depuraketa aktibatuta).
+2. Sakatu **F5**.
+
+Pantaila estuetan diseinua moldatzen da: hanburgesa-menua eta zutabe bakarra.
 
 Lehen aldiz exekutatzean, datu-basea adibide-datuekin sortzen da automatikoki.
 
@@ -78,6 +85,15 @@ LangileenKudeaketa/
     ├── Balidazioa.cs               Eremuen egiaztapenak (NAN, emaila, telefonoa...)
     ├── GoiburuOrdena.cs            Taulen goiburuetan klik bikoitzez ordenatzea
     ├── TarteSlidea.cs              Soldata-tartea aukeratzeko kontrola
+    ├── Diseinua.cs                 Diseinu moldagarria (mugikorra / mahaigaina)
     ├── Platforms/Windows/          Windowseko konfigurazioa
+    ├── Platforms/Android/          Androideko konfigurazioa
     └── Resources/                  Ikonoa eta abioko irudia
 ```
+
+---
+
+## Nork zer egin duen (GitHub)
+
+- **Faris** (FarisB17): jatorrizko proiektua, Windows-erako (commit-a: *Agregar archivos de proyecto*).
+- **Julio** (JuliJuli0): Android-erako egokitzapena eta mugikorretarako diseinu moldagarria (`android-mugikorrak` adarra).

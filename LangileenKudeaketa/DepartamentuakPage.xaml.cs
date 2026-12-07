@@ -182,6 +182,8 @@ public partial class DepartamentuakPage : ContentPage, IEgokigarria
     /// <summary>
     /// "+ Berria" botoia (pantaila estuetan, zerrendaren goiburuan): formulario hutsa ireki.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void BerriaEstua_Clicked(object sender, EventArgs e)
     {
         Garbitu();
@@ -191,6 +193,8 @@ public partial class DepartamentuakPage : ContentPage, IEgokigarria
     /// <summary>
     /// "‹ Zerrendara" botoia (pantaila estuetan): formularioa itxi eta zerrendara itzuli.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Atzera_Clicked(object sender, EventArgs e)
     {
         Garbitu();
@@ -200,6 +204,7 @@ public partial class DepartamentuakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Android-eko atzera botoia: formularioa irekita badago (pantaila estuetan), zerrendara itzuli.
     /// </summary>
+    /// <returns>true atzera botoia pantailan bertan kudeatu bada (panela itxi da); false bestela, sistemaren ohiko portaera erabiltzeko.</returns>
     protected override bool OnBackButtonPressed()
     {
         if (estuaZen == true && formularioaIrekita)
@@ -291,6 +296,7 @@ public partial class DepartamentuakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Departamentuaren datuak eta bertako langileak erakutsi.
     /// </summary>
+    /// <param name="d">Formularioan erakutsi beharreko departamentua.</param>
     void Kargatu(Departamentua d)
     {
         unekoa = d;
@@ -307,6 +313,7 @@ public partial class DepartamentuakPage : ContentPage, IEgokigarria
     /// Arduraduna aukeratzeko zerrenda: departamentuan lanean ari diren langileak.
     /// Lehen aukera beti "Arduradunik gabe" da, beraz zerrenda ez da inoiz hutsik geratzen.
     /// </summary>
+    /// <param name="d">Arduradunen zerrenda kargatu beharreko departamentua (null: departamentu berria, hautagairik gabe).</param>
     void ArduradunakKargatu(Departamentua? d)
     {
         hautagaiak = d == null
@@ -341,6 +348,8 @@ public partial class DepartamentuakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Departamentu bat aukeratzean: datuak eta bertako langileak erakutsi.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Departamentua_Aukeratuta(object sender, SelectionChangedEventArgs e)
     {
         if (zerrendaEguneratzen) return;
@@ -352,16 +361,22 @@ public partial class DepartamentuakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Berria botoia: formularioa garbitu departamentu berri bat sortzeko.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Berria_Clicked(object sender, EventArgs e) => Garbitu();
 
     /// <summary>
     /// Eremu bat aldatzean berriro egiaztatu.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Eremua_Aldatuta(object sender, EventArgs e) => Egiaztatu();
 
     /// <summary>
     /// Errore-mezua erakutsi (null bada ezkutatu).
     /// </summary>
+    /// <param name="etiketa">Errorea erakusteko etiketa.</param>
+    /// <param name="errorea">Errore-mezua, edo null ezkutatzeko.</param>
     static void ErroreaErakutsi(Label etiketa, string? errorea)
     {
         etiketa.Text = errorea ?? "";
@@ -371,6 +386,7 @@ public partial class DepartamentuakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Eremuak egiaztatu; Gorde botoia aktibatu edo desaktibatu.
     /// </summary>
+    /// <returns>true Gorde botoia aktibatuta geratu bada (eremu guztiak zuzenak dira); false bestela.</returns>
     bool Egiaztatu()
     {
         string izena = (izenaEntry.Text ?? "").Trim();
@@ -398,6 +414,8 @@ public partial class DepartamentuakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Gorde botoia: departamentua sortu edo aldatu eta arduraduna esleitu.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Gorde_Clicked(object sender, EventArgs e)
     {
         if (!Egiaztatu()) return;
@@ -424,6 +442,8 @@ public partial class DepartamentuakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Ezabatu botoia: langilerik ez badu eta erabiltzaileak baieztatzen badu, departamentua ezabatu.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     async void Ezabatu_Clicked(object sender, EventArgs e)
     {
         if (unekoa == null)
@@ -456,6 +476,8 @@ public partial class DepartamentuakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Errenkadan klik bikoitza egitean edo gezia sakatzean: Langileak pantailara joan eta langile hori aukeratu.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     async void Langilea_Ireki(object? sender, EventArgs e)
     {
         if ((sender as BindableObject)?.BindingContext is not Langilea l) return;

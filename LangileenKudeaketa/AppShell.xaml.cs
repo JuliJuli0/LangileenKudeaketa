@@ -16,10 +16,6 @@ public partial class AppShell : Shell
         if (DeviceInfo.Idiom == DeviceIdiom.Phone)
             FlyoutBehavior = FlyoutBehavior.Flyout;
 
-        // iOS-en aplikazioek ezin dute beren burua itxi: IRTEN botoia kendu
-        if (DeviceInfo.Platform == DevicePlatform.iOS)
-            FlyoutFooter = null;
-
         SizeChanged += (_, _) => Egokitu();
         Navigated += (_, _) => (CurrentPage as IEgokigarria)?.Egokitu();
     }
@@ -41,6 +37,8 @@ public partial class AppShell : Shell
     /// <summary>
     /// Aplikaziotik irten.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Irten_Clicked(object sender, EventArgs e)
     {
         Application.Current?.Quit();

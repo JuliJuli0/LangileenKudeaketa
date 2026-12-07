@@ -118,6 +118,7 @@ public static class DatuZerbitzua
     /// <summary>
     /// Departamentua txertatu (berria bada) edo eguneratu.
     /// </summary>
+    /// <param name="d">Gorde beharreko departamentua.</param>
     public static void GordeDepartamentua(Departamentua d)
     {
         d.ArduradunaId = d.Arduraduna?.Id;
@@ -136,6 +137,7 @@ public static class DatuZerbitzua
     /// <summary>
     /// Departamentua datu-basetik eta memoriatik ezabatu.
     /// </summary>
+    /// <param name="d">Ezabatu beharreko departamentua.</param>
     public static void EzabatuDepartamentua(Departamentua d)
     {
         db.Delete(d);
@@ -145,6 +147,7 @@ public static class DatuZerbitzua
     /// <summary>
     /// Langilea txertatu (berria bada) edo eguneratu.
     /// </summary>
+    /// <param name="l">Gorde beharreko langilea.</param>
     public static void GordeLangilea(Langilea l)
     {
         l.DepartamentuaId = l.Departamentua?.Id ?? 0;
@@ -163,6 +166,7 @@ public static class DatuZerbitzua
     /// <summary>
     /// Langilea ezabatu: arduraduna bazen departamentutik kendu eta bere historikoa ere ezabatu.
     /// </summary>
+    /// <param name="l">Ezabatu beharreko langilea.</param>
     public static void EzabatuLangilea(Langilea l)
     {
         foreach (var d in Departamentuak.Where(d => d.Arduraduna == l).ToList())
@@ -179,6 +183,8 @@ public static class DatuZerbitzua
     /// <summary>
     /// Departamentu-aldaketa historikoan gorde.
     /// </summary>
+    /// <param name="l">Departamentuz aldatu den langilea.</param>
+    /// <param name="a">Gorde beharreko aldaketaren erregistroa.</param>
     public static void GehituAldaketa(Langilea l, DepartamentuAldaketa a)
     {
         a.LangileaId = l.Id;

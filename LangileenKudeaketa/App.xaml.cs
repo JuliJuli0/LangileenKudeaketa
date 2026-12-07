@@ -6,7 +6,7 @@ namespace LangileenKudeaketa;
 public partial class App : Application
 {
     /// <summary>
-    /// Aplikazioa hasieratu. Aplikazioak Windowsen gai aktiboa jarraitzen du (argia edo iluna), lehenetsita.
+    /// Aplikazioa hasieratu. Windowsen sistemaren gai aktiboa jarraitzen du (argia edo iluna); Androiden beti gai iluna erabiltzen da.
     /// </summary>
     public App()
     {
@@ -14,6 +14,9 @@ public partial class App : Application
         InitializeComponent();
 
 #if ANDROID
+        // Androidek ere Windowseko itxura bera izan dezan, beti gai iluna erabili (sistemaren gaia gorabehera)
+        UserAppTheme = AppTheme.Dark;
+
         // Teklatua agertzean pantaila txikitu, idazten ari den eremua ez estaltzeko
         Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Application.SetWindowSoftInputModeAdjust(
             this, Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.WindowSoftInputModeAdjust.Resize);
@@ -23,6 +26,8 @@ public partial class App : Application
     /// <summary>
     /// Leiho nagusia sortu, bere izenburu eta tamainarekin (gutxieneko tamaina barne).
     /// </summary>
+    /// <param name="activationState">Aplikazioaren aktibazio-egoera (ez da erabiltzen).</param>
+    /// <returns>Aplikazioaren leiho nagusia.</returns>
     protected override Window CreateWindow(IActivationState? activationState)
     {
         var leihoa = new Window(new AppShell()) { Title = "Langileen kudeaketa" };

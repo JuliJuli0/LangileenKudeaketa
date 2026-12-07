@@ -93,10 +93,40 @@ public partial class LangileakPage : ContentPage, IEgokigarria
 
     /// <summary>
     /// Pantaila hasieratu: goiburuen ordena, "picker"-en aukerak eta daten mugak.
+    /// Androiden, hatza sakatzen den bitartean estatistika-txartelei ertz urdina jartzen zaie (Windowseko "hover"-a bezala).
     /// </summary>
     public LangileakPage()
     {
         InitializeComponent();
+
+#if ANDROID
+        // Mugikorrean ez dago sagurik: hatza txartelaren gainean dagoen bitartean ertz urdina erakusten da (Windowsen "hover"-a bezala)
+        foreach (var txartela in estatistikakGrid.Children.OfType<Border>())
+        {
+            if (!txartela.GestureRecognizers.OfType<PointerGestureRecognizer>().Any())
+                continue;
+            txartela.HandlerChanged += (_, _) =>
+            {
+                if (txartela.Handler?.PlatformView is not Android.Views.View ikuspegia)
+                    return;
+                ikuspegia.Touch += (_, e) =>
+                {
+                    switch (e.Event?.Action)
+                    {
+                        case Android.Views.MotionEventActions.Down:
+                            Txartela_SaguaGainean(txartela, EventArgs.Empty);
+                            break;
+                        case Android.Views.MotionEventActions.Up:
+                        case Android.Views.MotionEventActions.Cancel:
+                            Txartela_SaguaKanpoan(txartela, EventArgs.Empty);
+                            break;
+                    }
+                    // Ez da ukitzea kontsumitzen: klik-ak (iragazkiak) lehen bezala funtzionatzen du
+                    e.Handled = false;
+                };
+            };
+        }
+#endif
 
         // Goiburuak: klik bikoitzez A-Z / Z-A
         goiburuOrdena = new GoiburuOrdena(GoiburuaAldatuta);
@@ -221,6 +251,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// "‹ Zerrendara" botoia (pantaila estuetan): fitxa itxi eta zerrendara itzuli.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Atzera_Clicked(object sender, EventArgs e)
     {
         unekoa = null;
@@ -233,6 +265,7 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Android-eko atzera botoia: fitxa edo formularioa irekita badago (pantaila estuetan), zerrendara itzuli.
     /// </summary>
+    /// <returns>true atzera botoia pantailan bertan kudeatu bada (panela itxi da); false bestela, sistemaren ohiko portaera erabiltzeko.</returns>
     protected override bool OnBackButtonPressed()
     {
         if (estuaZen == true && altaPanel.IsVisible)
@@ -292,6 +325,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Bilatzailea edo egoera-iragazkia aldatzean berriro bilatu.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Bilatu_Aldatuta(object sender, EventArgs e) => Bilatu();
 
     /// <summary>
@@ -352,6 +387,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Menu nagusia aldatzean azpimenuaren aukerak aldatu eta zerrenda berriro kalkulatu.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Iragazkia_Aldatuta(object sender, EventArgs e)
     {
         if (berriztatzen) return;
@@ -362,6 +399,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Azpimenuko aukera aldatzean zerrenda berriro kalkulatu.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Azpimenua_Aldatuta(object sender, EventArgs e)
     {
         if (berriztatzen) return;
@@ -373,6 +412,7 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// Herria, Lanpostua eta Departamentua aukeratzean, dauden aukera guztiak (errepikatu gabe) agertzen dira.
     /// "balioaMantendu" = true bada, lehen aukeratutakoa berriro aukeratzen da (oraindik existitzen bada).
     /// </summary>
+    /// <param name="balioaMantendu">true: lehen aukeratutakoa berriro aukeratzen da (oraindik badago); false: aukerarik gabe.</param>
     void AzpimenuaEguneratu(bool balioaMantendu)
     {
         string lehengoa = balioaMantendu ? (azpimenuaPicker.SelectedItem?.ToString() ?? "") : "";
@@ -407,6 +447,7 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// Tarte-"slider"-aren goiko muga: langileen soldata handiena, 50 €-ra borobilduta.
     /// "balioaMantendu" = true bada, aukeratutako tartea mantentzen da (muga barruan); bestela tarte osoa jartzen da.
     /// </summary>
+    /// <param name="balioaMantendu">true: aukeratutako tartea mantentzen da (muga barruan); false: tarte osoa jartzen da.</param>
     void SoldataTarteaPrestatu(bool balioaMantendu)
     {
         decimal handiena = DatuZerbitzua.Langileak.Count == 0 ? 0 : DatuZerbitzua.Langileak.Max(l => l.Soldata);
@@ -434,6 +475,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Bolaren bat mugitzean: testua eguneratu eta zerrenda berriro kalkulatu.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Soldata_Aldatuta(object? sender, EventArgs e)
     {
         SoldataTestuaEguneratu();
@@ -452,6 +495,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Eskuineko panela: hutsik, xehetasunak edo alta/aldaketa.
     /// </summary>
+    /// <param name="xehetasuna">true: langilearen xehetasun-panela erakutsi.</param>
+    /// <param name="alta">true: alta/aldaketa formularioa erakutsi.</param>
     void Panelak(bool xehetasuna, bool alta)
     {
         xehetasunPanel.IsVisible = xehetasuna;
@@ -465,21 +510,28 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Txartelean klik: egoera horretako langileak soilik erakutsi (berriro klik eginez gero, guztiak)
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Aktiboak_Klik(object sender, EventArgs e) => EgoeraTxartelaAukeratu(EgoeraAktiboak);
 
     /// <summary>
     /// Langile guztiak txartelean klik: aktiboak eta bajakoak erakutsi.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Guztiak_Klik(object sender, EventArgs e) => egoeraIragazkiPicker.SelectedItem = EgoeraGuztiak;
 
     /// <summary>
     /// Bajakoak txartelean klik: bajan daudenak soilik (berriro klik eginez gero, guztiak).
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Bajakoak_Klik(object sender, EventArgs e) => EgoeraTxartelaAukeratu(EgoeraBajakoak);
 
     /// <summary>
     /// Egoera-iragazkia txartelaren arabera jarri; aukeratuta bazegoen, guztiak erakutsi.
     /// </summary>
+    /// <param name="egoera">Txartelari dagokion egoera (aktiboak edo bajakoak).</param>
     void EgoeraTxartelaAukeratu(string egoera)
     {
         string unekoa = egoeraIragazkiPicker.SelectedItem?.ToString() ?? EgoeraGuztiak;
@@ -490,6 +542,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Sagua gainean jartzean ertza urdinez markatu, klik egin daitekeela ikusteko.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Txartela_SaguaGainean(object sender, EventArgs e)
     {
         if (sender is Border txartela)
@@ -499,6 +553,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Sagua ateratzean estiloko ertza berreskuratu.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Txartela_SaguaKanpoan(object sender, EventArgs e)
     {
         if (sender is Border txartela)
@@ -548,6 +604,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Zerrendan langile bat aukeratzean bere fitxa erakutsi.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Langilea_Aukeratuta(object sender, SelectionChangedEventArgs e)
     {
         if (zerrendaBerrantolatzen) return;
@@ -558,6 +616,7 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Langilearen fitxa eta departamentu-aldaketen historikoa erakutsi.
     /// </summary>
+    /// <param name="l">Fitxan erakutsi beharreko langilea.</param>
     void Erakutsi(Langilea l)
     {
         unekoa = l;
@@ -574,6 +633,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Departamentuaren ondoko gezia: Departamentuak pantaila ireki langilearen departamentua aukeratuta.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     async void Departamentuak_Clicked(object sender, EventArgs e)
     {
         DatuZerbitzua.AukeratutakoDepartamentua = unekoa?.Departamentua;
@@ -585,6 +646,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Aldatu botoia: langilea aukeratutako departamentu berrira pasa.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     async void AldatuDepartamentua_Clicked(object sender, EventArgs e)
     {
         if (unekoa == null || aldaketaPicker.SelectedItem is not Departamentua berria)
@@ -610,6 +673,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Departamentua aldatu: historikoan gorde, arduraduna kendu (hala bazen) eta langilea gorde.
     /// </summary>
+    /// <param name="l">Departamentuz aldatuko den langilea.</param>
+    /// <param name="berria">Langilearen departamentu berria.</param>
     void DepartamentuaAldatu(Langilea l, Departamentua berria)
     {
         var zaharra = l.Departamentua;
@@ -638,6 +703,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Ezabatu botoia: baieztatu ondoren langilea eta bere historikoa ezabatu.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     async void Ezabatu_Clicked(object sender, EventArgs e)
     {
         if (unekoa == null) return;
@@ -663,6 +730,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Langile berria botoia: formularioa hutsik ireki.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Berria_Clicked(object sender, EventArgs e)
     {
         unekoa = null;
@@ -690,6 +759,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Aukeratutako langilearen datuak formularioan kargatu aldatzeko.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Editatu_Clicked(object sender, EventArgs e)
     {
         if (unekoa == null) return;
@@ -718,6 +789,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Utzi botoia: formularioa itxi eta aurreko panelera itzuli.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Utzi_Clicked(object sender, EventArgs e)
     {
         editatzen = false;
@@ -727,11 +800,15 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Formularioko eremu bat aldatzean berriro egiaztatu.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     void Alta_Aldatuta(object sender, EventArgs e) => EgiaztatuAlta();
 
     /// <summary>
     /// Errore-mezua erakutsi (null bada ezkutatu)
     /// </summary>
+    /// <param name="etiketa">Errorea erakusteko etiketa.</param>
+    /// <param name="errorea">Errore-mezua, edo null ezkutatzeko.</param>
     static void ErroreaErakutsi(Label etiketa, string? errorea)
     {
         etiketa.Text = errorea ?? "";
@@ -742,6 +819,7 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// Nahitaezko eremuak eta baldintzak egiaztatu; Gorde botoia aktibatu edo desaktibatu.
     /// Eremu hutsek ez dute errorerik erakusten (nahitaezkoak dira, baina Gorde desaktibatuta geratzen da).
     /// </summary>
+    /// <returns>true Gorde botoia aktibatuta geratu bada (eremu guztiak zuzenak dira); false bestela.</returns>
     bool EgiaztatuAlta()
     {
         string nan = (nanEntry.Text ?? "").Trim();
@@ -804,6 +882,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Formularioko datuak langilearen objektuan kopiatu (departamentua izan ezik)
     /// </summary>
+    /// <param name="l">Datuak jasoko dituen langilea.</param>
+    /// <param name="soldata">Formularioko soldata, zenbaki bihurtuta.</param>
     void EremuakKopiatu(Langilea l, decimal soldata)
     {
         l.Nan = Balidazioa.NanNormalizatu(nanEntry.Text);
@@ -822,6 +902,8 @@ public partial class LangileakPage : ContentPage, IEgokigarria
     /// <summary>
     /// Gorde botoia: langilea sortu edo aldatu. Bajan jarri den arduraduna bada, kargutik kendu eta abisatu.
     /// </summary>
+    /// <param name="sender">Gertaera piztu duen elementua.</param>
+    /// <param name="e">Gertaeraren datuak.</param>
     async void Gorde_Clicked(object sender, EventArgs e)
     {
         if (!EgiaztatuAlta()) return;

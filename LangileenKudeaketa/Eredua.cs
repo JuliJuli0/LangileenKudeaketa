@@ -66,6 +66,7 @@ public class Departamentua
     /// <summary>
     /// "Picker"-etan departamentuaren izena erakusteko.
     /// </summary>
+    /// <returns>Departamentuaren izena.</returns>
     public override string ToString() => Izena;
 }
 
@@ -194,6 +195,7 @@ public class Langilea
     /// <summary>
     /// Langilea testu gisa: NAN eta izen osoa.
     /// </summary>
+    /// <returns>Langilearen NAN eta izen osoa ("NAN - Izena Abizenak").</returns>
     public override string ToString() => $"{Nan} - {IzenOsoa}";
 }
 

@@ -171,6 +171,9 @@ public class TarteSlidea : ContentView
     /// <summary>
     /// Balioak kodetik jartzeko (ez du TarteaAldatu gertaerarik jaulkitzen)
     /// </summary>
+    /// <param name="mugaBerria">Tartearen goiko muga berria.</param>
+    /// <param name="beheaBerria">Aukeratutako tartearen balio txikia.</param>
+    /// <param name="goiaBerria">Aukeratutako tartearen balio handia.</param>
     public void Ezarri(double mugaBerria, double beheaBerria, double goiaBerria)
     {
         muga = Math.Max(mugaBerria, Pausoa);
@@ -203,6 +206,8 @@ public class TarteSlidea : ContentView
     /// <summary>
     /// Klik egindako puntutik gertuen dagoen bola aukeratu (true: ezkerrekoa)
     /// </summary>
+    /// <param name="x">Klik egindako posizioa (x ardatzean).</param>
+    /// <returns>true ezkerreko bola gertuago badago; false eskuinekoa gertuago badago.</returns>
     bool EzkerrekoaHautatu(double x)
     {
         double erabilgarria = kontainerra.Width - BolaTamaina;
@@ -220,6 +225,7 @@ public class TarteSlidea : ContentView
     /// <summary>
     /// Aukeratutako bola x posiziora eraman (biribilduta eta bestea gainditu gabe)
     /// </summary>
+    /// <param name="x">Bola eraman beharreko posizioa (x ardatzean).</param>
     void Mugitu(double x)
     {
         double erabilgarria = kontainerra.Width - BolaTamaina;
