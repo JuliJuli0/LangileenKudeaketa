@@ -30,12 +30,16 @@ public static class Balidazioa
     /// <summary>
     /// Zuriuneak eta gidoiak kendu eta letra larrietan jarri.
     /// </summary>
+    /// <param name="testua">Normalizatu beharreko testua (null izan daiteke).</param>
+    /// <returns>Zuriunerik eta gidoirik gabeko testua, letra larrietan.</returns>
     public static string NanNormalizatu(string? testua)
         => (testua ?? "").Replace(" ", "").Replace("-", "").Trim().ToUpperInvariant();
 
     /// <summary>
     /// NAN (8 zenbaki + letra) edo NIE (X/Y/Z + 7 zenbaki + letra) egiaztatu, letra barne.
     /// </summary>
+    /// <param name="testua">Egiaztatu beharreko NAN edo NIE zenbakia.</param>
+    /// <returns>Errore-mezua, edo null datua zuzena bada.</returns>
     public static string? Nan(string? testua)
     {
         string n = NanNormalizatu(testua);
@@ -63,12 +67,16 @@ public static class Balidazioa
     /// <summary>
     /// Telefonotik zuriuneak, puntuak, gidoiak eta parentesiak kendu.
     /// </summary>
+    /// <param name="testua">Telefono-zenbakia, nahi bezala idatzita.</param>
+    /// <returns>Zuriunerik, punturik, gidoirik eta parentesirik gabeko telefonoa.</returns>
     static string TelefonoaGarbitu(string? testua)
         => Regex.Replace(testua ?? "", @"[\s.\-()]", "");
 
     /// <summary>
     /// Telefonoa aukerakoa da, baina betetzen bada formatu zuzena izan behar du.
     /// </summary>
+    /// <param name="testua">Egiaztatu beharreko telefonoa (hutsik utz daiteke).</param>
+    /// <returns>Errore-mezua, edo null telefonoa zuzena (edo hutsik) bada.</returns>
     public static string? Telefonoa(string? testua)
     {
         string t = TelefonoaGarbitu(testua);
@@ -82,6 +90,8 @@ public static class Balidazioa
     /// <summary>
     /// Telefonoa formatu garbian gordetzeko: 612 345 678 (aurrizkia badago: +34 612 345 678)
     /// </summary>
+    /// <param name="testua">Formatu beharreko telefonoa.</param>
+    /// <returns>Telefonoa formatu garbian (adib.: 612 345 678); formatu okerra bada, jatorrizko testua (muturretako zuriunerik gabe).</returns>
     public static string TelefonoaFormatu(string? testua)
     {
         var m = TelefonoaErregexa.Match(TelefonoaGarbitu(testua));
@@ -97,6 +107,8 @@ public static class Balidazioa
     /// <summary>
     /// Emailaren formatua egiaztatu (gehienez 80 karaktere).
     /// </summary>
+    /// <param name="testua">Egiaztatu beharreko emaila.</param>
+    /// <returns>Errore-mezua, edo null datua zuzena bada.</returns>
     public static string? Emaila(string? testua)
     {
         string e = (testua ?? "").Trim();
@@ -108,6 +120,8 @@ public static class Balidazioa
     /// <summary>
     /// Izena eta abizenak: letrak, zuriuneak, apostrofoa, puntua eta gidoia soilik.
     /// </summary>
+    /// <param name="testua">Egiaztatu beharreko izena edo abizenak.</param>
+    /// <returns>Errore-mezua, edo null datua zuzena bada.</returns>
     public static string? Izena(string? testua)
     {
         string s = (testua ?? "").Trim();
@@ -120,6 +134,8 @@ public static class Balidazioa
     /// <summary>
     /// Herria aukerakoa da, baina betetzen bada letrak soilik izan behar ditu.
     /// </summary>
+    /// <param name="testua">Egiaztatu beharreko herria (hutsik utz daiteke).</param>
+    /// <returns>Errore-mezua, edo null herria zuzena (edo hutsik) bada.</returns>
     public static string? Herria(string? testua)
     {
         string s = (testua ?? "").Trim();
@@ -133,6 +149,8 @@ public static class Balidazioa
     /// <summary>
     /// Lanpostuaren luzera egiaztatu (2-60 karaktere).
     /// </summary>
+    /// <param name="testua">Egiaztatu beharreko lanpostua.</param>
+    /// <returns>Errore-mezua, edo null datua zuzena bada.</returns>
     public static string? Lanpostua(string? testua)
     {
         string s = (testua ?? "").Trim();
@@ -146,6 +164,9 @@ public static class Balidazioa
     /// <summary>
     /// Komaz edo puntuz idatzitako zenbakia irakurri; hutsik badago 0 da.
     /// </summary>
+    /// <param name="testua">Idatzitako soldata (koma edo puntu hamartarrarekin).</param>
+    /// <param name="soldata">Irakurritako zenbakia (irteerako parametroa); hutsik edo okerra bada, 0.</param>
+    /// <returns>true testua zenbaki zuzena edo hutsik badago; false bestela.</returns>
     public static bool SoldataIrakurri(string? testua, out decimal soldata)
     {
         soldata = 0;
@@ -159,6 +180,8 @@ public static class Balidazioa
     /// <summary>
     /// Soldata egiaztatu: zenbakia, ez negatiboa eta muga gainditu gabe.
     /// </summary>
+    /// <param name="testua">Egiaztatu beharreko soldata.</param>
+    /// <returns>Errore-mezua, edo null datua zuzena bada.</returns>
     public static string? Soldata(string? testua)
     {
         if (!SoldataIrakurri(testua, out decimal s))
@@ -175,6 +198,9 @@ public static class Balidazioa
     /// <summary>
     /// Kontratazio-data egiaztatu: ez etorkizunekoa eta langileak gutxieneko adina izanda.
     /// </summary>
+    /// <param name="kontratazioa">Egiaztatu beharreko kontratazio-data.</param>
+    /// <param name="jaiotzea">Langilearen jaiotze-data (gutxieneko adina kalkulatzeko).</param>
+    /// <returns>Errore-mezua, edo null datua zuzena bada.</returns>
     public static string? KontratazioData(DateTime kontratazioa, DateTime jaiotzea)
     {
         if (kontratazioa.Date > DateTime.Today)
@@ -189,11 +215,15 @@ public static class Balidazioa
     /// <summary>
     /// Departamentuaren kodea zuriunerik gabe eta letra larrietan jarri.
     /// </summary>
+    /// <param name="testua">Departamentuaren kodea.</param>
+    /// <returns>Kodea zuriunerik gabe eta letra larrietan.</returns>
     public static string KodeaNormalizatu(string? testua) => (testua ?? "").Trim().ToUpperInvariant();
 
     /// <summary>
     /// Departamentuaren kodearen formatua egiaztatu (2-10 karaktere).
     /// </summary>
+    /// <param name="testua">Egiaztatu beharreko departamentu-kodea.</param>
+    /// <returns>Errore-mezua, edo null datua zuzena bada.</returns>
     public static string? DepartamentuKodea(string? testua)
     {
         string k = KodeaNormalizatu(testua);
@@ -205,6 +235,8 @@ public static class Balidazioa
     /// <summary>
     /// Departamentuaren izenaren luzera egiaztatu (2-60 karaktere).
     /// </summary>
+    /// <param name="testua">Egiaztatu beharreko departamentu-izena.</param>
+    /// <returns>Errore-mezua, edo null datua zuzena bada.</returns>
     public static string? DepartamentuIzena(string? testua)
     {
         string s = (testua ?? "").Trim();
@@ -216,6 +248,8 @@ public static class Balidazioa
     /// <summary>
     /// Kokapena aukerakoa da; gehienez 60 karaktere.
     /// </summary>
+    /// <param name="testua">Egiaztatu beharreko kokapena (hutsik utz daiteke).</param>
+    /// <returns>Errore-mezua, edo null datua zuzena bada.</returns>
     public static string? Kokapena(string? testua)
     {
         if ((testua ?? "").Trim().Length > 60) return "Gehienez 60 karaktere izan ditzake.";

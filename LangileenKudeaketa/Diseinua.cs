@@ -31,6 +31,8 @@ public static class Diseinua
     /// <summary>
     /// true: orriak diseinu estua behar du.
     /// </summary>
+    /// <param name="orria">Neurtu beharreko orria.</param>
+    /// <returns>true orriaren zabalera 0 baino handiagoa eta OrriEstuaMuga baino txikiagoa bada; false bestela.</returns>
     public static bool Estua(VisualElement orria) => orria.Width > 0 && orria.Width < OrriEstuaMuga;
 
     /// <summary>
@@ -41,6 +43,8 @@ public static class Diseinua
     /// <summary>
     /// Zutabeen definizioa testutik sortu (adib.: "110,*,2*,Auto").
     /// </summary>
+    /// <param name="definizioa">Zutabeen definizioa, komaz bereizita (adib.: "110,*,2*,Auto").</param>
+    /// <returns>Definizioari dagokion zutabe-bilduma.</returns>
     public static ColumnDefinitionCollection Zutabeak(string definizioa)
     {
         var zutabeak = new ColumnDefinitionCollection();
@@ -52,6 +56,8 @@ public static class Diseinua
     /// <summary>
     /// "*", "2*", "Auto" edo zenbaki bat GridLength bihurtu.
     /// </summary>
+    /// <param name="testua">"*", "2*", "Auto" edo zenbaki bat.</param>
+    /// <returns>Testuari dagokion luzera (GridLength).</returns>
     static GridLength Luzera(string testua)
     {
         if (testua.Equals("Auto", StringComparison.OrdinalIgnoreCase)) return GridLength.Auto;
@@ -66,6 +72,8 @@ public static class Diseinua
     /// <summary>
     /// Txartel baten barne-tartea aldatu (null: estiloko balioa berreskuratu).
     /// </summary>
+    /// <param name="txartela">Barne-tartea aldatu behar zaion txartela.</param>
+    /// <param name="tartea">Barne-tarte berria (null: estiloko balioa berreskuratu).</param>
     public static void PaddingaEzarri(Border txartela, Thickness? tartea)
     {
         if (tartea is Thickness t) txartela.Padding = t;
@@ -75,6 +83,12 @@ public static class Diseinua
     /// <summary>
     /// Taula baten goiburua egokitu: pantaila estuetan "estuak" zutabeak soilik erakusten dira, ordena horretan.
     /// </summary>
+    /// <param name="goiburua">Egokitu beharreko goiburu-sareta.</param>
+    /// <param name="estua">true: pantaila estua.</param>
+    /// <param name="zutabeZabalak">Pantaila zabaleko zutabeen definizioa.</param>
+    /// <param name="zutabeEstuak">Pantaila estuko zutabeen definizioa.</param>
+    /// <param name="guztiak">Goiburuko etiketa guztiak, zutabeen ordenan.</param>
+    /// <param name="estuak">Pantaila estuan erakutsi beharreko etiketak, ordena horretan.</param>
     public static void GoiburuaEgokitu(Grid goiburua, bool estua, string zutabeZabalak, string zutabeEstuak,
         Label[] guztiak, Label[] estuak)
     {
@@ -99,6 +113,8 @@ public static class Diseinua
     /// Grid baten umeak "zutabeak" zutabetan berrantolatu (XAMLeko ordenan, ezkerretik eskuinera).
     /// "zutabeak" null bada, jatorrizko egitura berrezartzen da.
     /// </summary>
+    /// <param name="grid">Berrantolatu beharreko sareta.</param>
+    /// <param name="zutabeak">Zutabe kopurua (null: jatorrizko egitura berrezarri).</param>
     public static void Berrantolatu(Grid grid, int? zutabeak)
     {
         var j = jatorrizkoak.GetValue(grid, g => new Jatorrizkoa(

@@ -37,6 +37,8 @@ public class GoiburuOrdena
     /// <summary>
     /// Goiburuko etiketa bati klik bikoitza eta sagua gainean jartzean azpimarra gehitu.
     /// </summary>
+    /// <param name="gakoa">Zutabearen gako bakarra (ordenatzeko erabiltzen da).</param>
+    /// <param name="etiketa">Zutabearen goiburuko etiketa.</param>
     public void Gehitu(string gakoa, Label etiketa)
     {
         goiburuak[gakoa] = etiketa;
@@ -57,6 +59,7 @@ public class GoiburuOrdena
     /// <summary>
     /// Goiburuan klik bikoitza: zutabe bera bada noranzkoa aldatu; bestela zutabe berria A-Z ordenan.
     /// </summary>
+    /// <param name="gakoa">Klik egin den zutabearen gakoa.</param>
     void Klikatu(string gakoa)
     {
         if (aukeratua == gakoa)
@@ -83,6 +86,10 @@ public class GoiburuOrdena
     /// <summary>
     /// Zerrenda aukeratutako zutabearen arabera ordenatu (ordenarik ez badago, aldatu gabe itzultzen da)
     /// </summary>
+    /// <typeparam name="T">Zerrendako elementu mota.</typeparam>
+    /// <param name="zerrenda">Ordenatu beharreko zerrenda.</param>
+    /// <param name="hautatzaileak">Zutabe-gako bakoitzeko, ordenatzeko balioa lortzen duen funtzioa.</param>
+    /// <returns>Ordenatutako zerrenda (ordenarik ez badago, jatorrizkoa).</returns>
     public IEnumerable<T> Ordenatu<T>(IEnumerable<T> zerrenda, Dictionary<string, Func<T, object>> hautatzaileak)
     {
         if (aukeratua == null || !hautatzaileak.TryGetValue(aukeratua, out var hautatzailea))
@@ -106,6 +113,9 @@ public class GoiburuOrdena
         /// <summary>
         /// Bi balio alderatu: testuak alfabetikoki, gainerakoak beren ordenan.
         /// </summary>
+        /// <param name="x">Lehen balioa.</param>
+        /// <param name="y">Bigarren balioa.</param>
+        /// <returns>Negatiboa x y baino lehenago badago, 0 berdinak badira, positiboa x y baino geroago badago.</returns>
         public int Compare(object? x, object? y)
         {
             if (x is string a && y is string b)
