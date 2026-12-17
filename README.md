@@ -54,7 +54,7 @@ Enpresa bateko langileak eta departamentuak kudeatzeko aplikazioa (Windows eta A
 
 1. Klonatu biltegia:
    ```bash
-   git clone https://github.com/<erabiltzailea>/interfazeen-garapena-langileen-kudeaketa.git
+   git clone https://github.com/JuliJuli0/LangileenKudeaketa.git
    ```
 2. Ireki `LangileenKudeaketa.slnx` Visual Studion.
 3. Aukeratu **Windows Machine** eta sakatu **F5**.
